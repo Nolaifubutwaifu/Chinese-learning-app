@@ -5,12 +5,10 @@ function FaceContent({
   card,
   face,
   showPinyin,
-  audioEnabled,
 }: {
   card: Flashcard
   face: FrontFace
   showPinyin: boolean
-  audioEnabled: boolean
 }) {
   if (face === 'english') {
     return (
@@ -30,9 +28,6 @@ function FaceContent({
         <p className="pinyin mt-3 text-xl">{card.pinyin}</p>
       ) : null}
       {card.notes ? <p className="muted mt-4 max-w-md text-center text-sm">{card.notes}</p> : null}
-      <div className="mt-5">
-        <AudioButtons text={card.hanzi} enabled={audioEnabled} />
-      </div>
     </>
   )
 }
@@ -66,23 +61,22 @@ export function FlipCard({
         }}
         aria-label="Flip card"
       >
-        <div className="flip-face">
-          <FaceContent
-            card={card}
-            face={frontFace}
-            showPinyin={showPinyin}
-            audioEnabled={audioEnabled}
-          />
+        <div className={`flip-face ${audioEnabled ? 'has-audio' : ''}`}>
+          <FaceContent card={card} face={frontFace} showPinyin={showPinyin} />
         </div>
-        <div className="flip-face flip-back">
+        <div className={`flip-face flip-back ${audioEnabled ? 'has-audio' : ''}`}>
           <FaceContent
             card={card}
             face={backFace}
             showPinyin={showPinyin || backFace === 'hanzi-pinyin'}
-            audioEnabled={audioEnabled}
           />
         </div>
       </div>
+      {audioEnabled ? (
+        <div className="flip-audio">
+          <AudioButtons cardId={card.id} hanzi={card.hanzi} />
+        </div>
+      ) : null}
     </div>
   )
 }

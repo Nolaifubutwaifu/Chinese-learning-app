@@ -260,7 +260,9 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                 <p className="text-3xl font-bold">{promptFor(current, learnOptions.direction)}</p>
               )}
             </div>
-            {learnOptions.direction === 'zh-en' ? <AudioButtons text={current.hanzi} /> : null}
+            {learnOptions.direction === 'zh-en' ? (
+              <AudioButtons cardId={current.id} hanzi={current.hanzi} />
+            ) : null}
           </div>
 
           {kind === 'choice' ? (
@@ -334,6 +336,9 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                   Answer: <strong>{expectedAnswer(feedback.card, learnOptions.direction)}</strong>
                 </p>
               ) : null}
+              <div className="mt-3">
+                <AudioButtons cardId={feedback.card.id} hanzi={feedback.card.hanzi} />
+              </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" className="btn btn-primary" onClick={() => continueAfterFeedback()}>
                   Continue
