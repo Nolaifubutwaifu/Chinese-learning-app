@@ -1,0 +1,105 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { FlipCard } from '../components/FlipCard'
+import { CardsIcon, LearnIcon, MatchIcon, TestIcon } from '../components/Icons'
+import { TermList } from '../components/TermList'
+import { useProgress } from '../context/ProgressContext'
+import { SET_DESCRIPTION, SET_TITLE, filterCards, flashcards } from '../lib/cards'
+import type { DeckFilter } from '../types'
+
+const modes = [
+  { to: '/flashcards', title: 'Flashcards', blurb: 'Flip, swipe, and sort Know vs Still learning.', icon: CardsIcon },
+  { to: '/learn', title: 'Learn', blurb: 'Adaptive rounds that fade from choices to recall.', icon: LearnIcon },
+  { to: '/test', title: 'Test', blurb: 'A practice exam with mixed question types.', icon: TestIcon },
+  { to: '/match', title: 'Match', blurb: 'Race the clock to pair Mandarin and English.', icon: MatchIcon },
+]
+
+export function HomePage({ filter }: { filter: DeckFilter }) {
+  const { starred, flashcardOptions } = useProgress()
+  const cards = useMemo(() => filterCards(flashcards, filter, starred), [filter, starred])
+  const [index, setIndex] = useState(0)
+  const [flipped, setFlipped] = useState(false)
+  const current = cards[Math.min(index, Math.max(cards.length - 1, 0))]
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
+      <section>
+        <p className="muted text-sm font-semibold uppercase tracking-[0.18em]">Study set</p>
+        <h1 className="mt-2 text-4xl font-black md:text-5xl">{SET_TITLE}</h1>
+        <p className="muted mt-3 max-w-2xl text-lg">{SET_DESCRIPTION}</p>
+        <p className="muted mt-2 text-sm">
+          {flashcards.length} terms · {flashcards.filter((card) => card.type === 'phrase').length} phrases ·{' '}
+          {flashcards.filter((card) => card.type === 'word').length} words
+        </p>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {modes.map((mode) => (
+          <Link key={mode.to} to={mode.to} className="mode-tile">
+            <span className="text-[#4255ff]">
+              <mode.icon />
+            </span>
+            <strong className="text-lg">{mode.title}</strong>
+            <span className="muted text-sm">{mode.blurb}</span>
+          </Link>
+        ))}
+      </section>
+
+      <section className="card-surface rounded-[1.4rem] p-5 md:p-7">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Flashcards preview</h2>
+          <Link to="/flashcards" className="btn btn-primary no-underline">
+            Study this set
+          </Link>
+        </div>
+        {current ? (
+          <>
+            <FlipCard
+              card={current}
+              flipped={flipped}
+              frontFace={flashcardOptions.frontFace}
+              showPinyin={flashcardOptions.showPinyin}
+              audioEnabled={flashcardOptions.audioEnabled}
+              onFlip={() => setFlipped((value) => !value)}
+            />
+            <div className="mt-5 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setFlipped(false)
+                  setIndex((value) => (value - 1 + cards.length) % cards.length)
+                }}
+              >
+                Previous
+              </button>
+              <span className="muted text-sm">
+                {Math.min(index + 1, cards.length)} / {cards.length}
+              </span>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setFlipped(false)
+                  setIndex((value) => (value + 1) % cards.length)
+                }}
+              >
+                Next
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="muted">No cards in this filter yet.</p>
+        )}
+      </section>
+
+      <section>
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <h2 className="text-2xl font-bold">Terms in this set</h2>
+          <span className="muted text-sm">{cards.length} shown</span>
+        </div>
+        <TermList cards={cards} />
+      </section>
+    </div>
+  )
+}
