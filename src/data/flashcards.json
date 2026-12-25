@@ -264,5 +264,956 @@
     "category": "Food & Drink",
     "phraseId": "wo-yao-yi-bei-kafei",
     "addedAt": "2026-12-25"
+  },
+  {
+    "id": "baozi",
+    "type": "word",
+    "hanzi": "包子",
+    "pinyin": "bāozi",
+    "pinyinPlain": "baozi",
+    "english": "steamed bun",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "jiaozi",
+    "type": "word",
+    "hanzi": "饺子",
+    "pinyin": "jiǎozi",
+    "pinyinPlain": "jiaozi",
+    "english": "dumplings",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "miantiao",
+    "type": "word",
+    "hanzi": "面条",
+    "pinyin": "miàntiáo",
+    "pinyinPlain": "miantiao",
+    "english": "noodles",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chaomian",
+    "type": "word",
+    "hanzi": "炒面",
+    "pinyin": "chǎomiàn",
+    "pinyinPlain": "chaomian",
+    "english": "fried noodles",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chaofan",
+    "type": "word",
+    "hanzi": "炒饭",
+    "pinyin": "chǎofàn",
+    "pinyinPlain": "chaofan",
+    "english": "fried rice",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "hanbaobao",
+    "type": "word",
+    "hanzi": "汉堡包",
+    "pinyin": "hànbǎobāo",
+    "pinyinPlain": "hanbaobao",
+    "english": "hamburger",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "qiaokeli",
+    "type": "word",
+    "hanzi": "巧克力",
+    "pinyin": "qiǎokèlì",
+    "pinyinPlain": "qiaokeli",
+    "english": "chocolate",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "bingqilin",
+    "type": "word",
+    "hanzi": "冰淇淋",
+    "pinyin": "bīngqílín",
+    "pinyinPlain": "bingqilin",
+    "english": "ice cream",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "shui",
+    "type": "word",
+    "hanzi": "水",
+    "pinyin": "shuǐ",
+    "pinyinPlain": "shui",
+    "english": "water",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "cha",
+    "type": "word",
+    "hanzi": "茶",
+    "pinyin": "chá",
+    "pinyinPlain": "cha",
+    "english": "tea",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "kele",
+    "type": "word",
+    "hanzi": "可乐",
+    "pinyin": "kělè",
+    "pinyinPlain": "kele",
+    "english": "cola / coke",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "niunai",
+    "type": "word",
+    "hanzi": "牛奶",
+    "pinyin": "niúnǎi",
+    "pinyinPlain": "niunai",
+    "english": "milk",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "guozhi",
+    "type": "word",
+    "hanzi": "果汁",
+    "pinyin": "guǒzhī",
+    "pinyinPlain": "guozhi",
+    "english": "fruit juice",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chi",
+    "type": "word",
+    "hanzi": "吃",
+    "pinyin": "chī",
+    "pinyinPlain": "chi",
+    "english": "to eat",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "he",
+    "type": "word",
+    "hanzi": "喝",
+    "pinyin": "hē",
+    "pinyinPlain": "he",
+    "english": "to drink",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "mianbao",
+    "type": "word",
+    "hanzi": "面包",
+    "pinyin": "miànbāo",
+    "pinyinPlain": "mianbao",
+    "english": "bread",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "jidan",
+    "type": "word",
+    "hanzi": "鸡蛋",
+    "pinyin": "jīdàn",
+    "pinyinPlain": "jidan",
+    "english": "egg",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "mifan",
+    "type": "word",
+    "hanzi": "米饭",
+    "pinyin": "mǐfàn",
+    "pinyinPlain": "mifan",
+    "english": "rice",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "rou",
+    "type": "word",
+    "hanzi": "肉",
+    "pinyin": "ròu",
+    "pinyinPlain": "rou",
+    "english": "meat",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "shuiguo",
+    "type": "word",
+    "hanzi": "水果",
+    "pinyin": "shuǐguǒ",
+    "pinyinPlain": "shuiguo",
+    "english": "fruit",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "bisabing",
+    "type": "word",
+    "hanzi": "比萨饼",
+    "pinyin": "bǐsàbǐng",
+    "pinyinPlain": "bisabing",
+    "english": "pizza",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "sanmingzhi",
+    "type": "word",
+    "hanzi": "三明治",
+    "pinyin": "sānmíngzhì",
+    "pinyinPlain": "sanmingzhi",
+    "english": "sandwich",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "zhurou",
+    "type": "word",
+    "hanzi": "猪肉",
+    "pinyin": "zhūròu",
+    "pinyinPlain": "zhurou",
+    "english": "pork",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "jirou",
+    "type": "word",
+    "hanzi": "鸡肉",
+    "pinyin": "jīròu",
+    "pinyinPlain": "jirou",
+    "english": "chicken",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "niurou",
+    "type": "word",
+    "hanzi": "牛肉",
+    "pinyin": "niúròu",
+    "pinyinPlain": "niurou",
+    "english": "beef",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "yangrou",
+    "type": "word",
+    "hanzi": "羊肉",
+    "pinyin": "yángròu",
+    "pinyinPlain": "yangrou",
+    "english": "lamb",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "qingcai",
+    "type": "word",
+    "hanzi": "青菜",
+    "pinyin": "qīngcài",
+    "pinyinPlain": "qingcai",
+    "english": "green vegetables",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "pingguo",
+    "type": "word",
+    "hanzi": "苹果",
+    "pinyin": "píngguǒ",
+    "pinyinPlain": "pingguo",
+    "english": "apple",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chengzi",
+    "type": "word",
+    "hanzi": "橙子",
+    "pinyin": "chéngzi",
+    "pinyinPlain": "chengzi",
+    "english": "orange",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xiangjiao",
+    "type": "word",
+    "hanzi": "香蕉",
+    "pinyin": "xiāngjiāo",
+    "pinyinPlain": "xiangjiao",
+    "english": "banana",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "putao",
+    "type": "word",
+    "hanzi": "葡萄",
+    "pinyin": "pútao",
+    "pinyinPlain": "putao",
+    "english": "grapes",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xihongshi",
+    "type": "word",
+    "hanzi": "西红柿",
+    "pinyin": "xīhóngshì",
+    "pinyinPlain": "xihongshi",
+    "english": "tomato",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xigua",
+    "type": "word",
+    "hanzi": "西瓜",
+    "pinyin": "xīguā",
+    "pinyinPlain": "xigua",
+    "english": "watermelon",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "baicai",
+    "type": "word",
+    "hanzi": "白菜",
+    "pinyin": "báicài",
+    "pinyinPlain": "baicai",
+    "english": "Chinese cabbage",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "zhongguocai",
+    "type": "word",
+    "hanzi": "中国菜",
+    "pinyin": "zhōngguócài",
+    "pinyinPlain": "zhongguocai",
+    "english": "Chinese food",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "fangbianmian",
+    "type": "word",
+    "hanzi": "方便面",
+    "pinyin": "fāngbiànmiàn",
+    "pinyinPlain": "fangbianmian",
+    "english": "instant noodles",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "yecan",
+    "type": "word",
+    "hanzi": "野餐",
+    "pinyin": "yěcān",
+    "pinyinPlain": "yecan",
+    "english": "picnic",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "tudou",
+    "type": "word",
+    "hanzi": "土豆",
+    "pinyin": "tǔdòu",
+    "pinyinPlain": "tudou",
+    "english": "potato",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "regou",
+    "type": "word",
+    "hanzi": "热狗",
+    "pinyin": "règǒu",
+    "pinyinPlain": "regou",
+    "english": "hot dog",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xia",
+    "type": "word",
+    "hanzi": "虾",
+    "pinyin": "xiā",
+    "pinyinPlain": "xia",
+    "english": "shrimp",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "tang",
+    "type": "word",
+    "hanzi": "汤",
+    "pinyin": "tāng",
+    "pinyinPlain": "tang",
+    "english": "soup",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "zhou",
+    "type": "word",
+    "hanzi": "粥",
+    "pinyin": "zhōu",
+    "pinyinPlain": "zhou",
+    "english": "porridge / congee",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "youtiao",
+    "type": "word",
+    "hanzi": "油条",
+    "pinyin": "yóutiáo",
+    "pinyinPlain": "youtiao",
+    "english": "deep-fried dough stick",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "yuebing",
+    "type": "word",
+    "hanzi": "月饼",
+    "pinyin": "yuèbǐng",
+    "pinyinPlain": "yuebing",
+    "english": "moon cake",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "shiwu",
+    "type": "word",
+    "hanzi": "食物",
+    "pinyin": "shíwù",
+    "pinyinPlain": "shiwu",
+    "english": "food",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "lingshi",
+    "type": "word",
+    "hanzi": "零食",
+    "pinyin": "língshí",
+    "pinyinPlain": "lingshi",
+    "english": "snack",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "sushi",
+    "type": "word",
+    "hanzi": "素食",
+    "pinyin": "sùshí",
+    "pinyinPlain": "sushi",
+    "english": "vegetarian food",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "quansu",
+    "type": "word",
+    "hanzi": "全素",
+    "pinyin": "quánsù",
+    "pinyinPlain": "quansu",
+    "english": "vegan",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "li",
+    "type": "word",
+    "hanzi": "梨",
+    "pinyin": "lí",
+    "pinyinPlain": "li",
+    "english": "pear",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "shucai",
+    "type": "word",
+    "hanzi": "蔬菜",
+    "pinyin": "shūcài",
+    "pinyinPlain": "shucai",
+    "english": "vegetables",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "boluo",
+    "type": "word",
+    "hanzi": "菠萝",
+    "pinyin": "bōluó",
+    "pinyinPlain": "boluo",
+    "english": "pineapple",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "haixian",
+    "type": "word",
+    "hanzi": "海鲜",
+    "pinyin": "hǎixiān",
+    "pinyinPlain": "haixian",
+    "english": "seafood",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "kaoya",
+    "type": "word",
+    "hanzi": "烤鸭",
+    "pinyin": "kǎoyā",
+    "pinyinPlain": "kaoya",
+    "english": "roast duck",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chao",
+    "type": "word",
+    "hanzi": "炒",
+    "pinyin": "chǎo",
+    "pinyinPlain": "chao",
+    "english": "to stir-fry",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "zhu",
+    "type": "word",
+    "hanzi": "煮",
+    "pinyin": "zhǔ",
+    "pinyinPlain": "zhu",
+    "english": "to boil",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "zheng",
+    "type": "word",
+    "hanzi": "蒸",
+    "pinyin": "zhēng",
+    "pinyinPlain": "zheng",
+    "english": "to steam",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "jian",
+    "type": "word",
+    "hanzi": "煎",
+    "pinyin": "jiān",
+    "pinyinPlain": "jian",
+    "english": "to pan-fry",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "youzha",
+    "type": "word",
+    "hanzi": "油炸",
+    "pinyin": "yóuzhá",
+    "pinyinPlain": "youzha",
+    "english": "to deep-fry",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "dun",
+    "type": "word",
+    "hanzi": "炖",
+    "pinyin": "dùn",
+    "pinyinPlain": "dun",
+    "english": "to stew / to braise",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "tudoudunniurou",
+    "type": "word",
+    "hanzi": "土豆炖牛肉",
+    "pinyin": "tǔdòu dùn niúròu",
+    "pinyinPlain": "tudou dun niurou",
+    "english": "potato and braised beef stew",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "yan",
+    "type": "word",
+    "hanzi": "腌",
+    "pinyin": "yān",
+    "pinyinPlain": "yan",
+    "english": "to marinate / to pickle",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "tiaowei",
+    "type": "word",
+    "hanzi": "调味",
+    "pinyin": "tiáowèi",
+    "pinyinPlain": "tiaowei",
+    "english": "to season / to flavor",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "fang-yidian-tiaoweizhi",
+    "type": "phrase",
+    "hanzi": "放一点调味汁",
+    "pinyin": "fàng yìdiǎn tiáowèizhī",
+    "pinyinPlain": "fang yidian tiaoweizhi",
+    "english": "add a little sauce",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "jianbing",
+    "type": "word",
+    "hanzi": "煎饼",
+    "pinyin": "jiānbing",
+    "pinyinPlain": "jianbing",
+    "english": "pancake",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chunjuan",
+    "type": "word",
+    "hanzi": "春卷",
+    "pinyin": "chūnjuǎn",
+    "pinyinPlain": "chunjuan",
+    "english": "spring roll",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "doufu",
+    "type": "word",
+    "hanzi": "豆腐",
+    "pinyin": "dòufu",
+    "pinyinPlain": "doufu",
+    "english": "tofu",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "shala",
+    "type": "word",
+    "hanzi": "沙拉",
+    "pinyin": "shālā",
+    "pinyinPlain": "shala",
+    "english": "salad",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "zongzi",
+    "type": "word",
+    "hanzi": "粽子",
+    "pinyin": "zòngzi",
+    "pinyinPlain": "zongzi",
+    "english": "sticky rice dumplings",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "heidou",
+    "type": "word",
+    "hanzi": "黑豆",
+    "pinyin": "hēidòu",
+    "pinyinPlain": "heidou",
+    "english": "black beans",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "niupai",
+    "type": "word",
+    "hanzi": "牛排",
+    "pinyin": "niúpái",
+    "pinyinPlain": "niupai",
+    "english": "steak",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "yumijuan",
+    "type": "word",
+    "hanzi": "玉米卷",
+    "pinyin": "yùmǐjuǎn",
+    "pinyinPlain": "yumijuan",
+    "english": "taco",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "lamian",
+    "type": "word",
+    "hanzi": "拉面",
+    "pinyin": "lāmiàn",
+    "pinyinPlain": "lamian",
+    "english": "ramen",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "shengyupian",
+    "type": "word",
+    "hanzi": "生鱼片",
+    "pinyin": "shēngyúpiàn",
+    "pinyinPlain": "shengyupian",
+    "english": "sashimi",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "moxigejuan",
+    "type": "word",
+    "hanzi": "墨西哥卷",
+    "pinyin": "mòxīgējuǎn",
+    "pinyinPlain": "moxigejuan",
+    "english": "burrito",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "gaodanbai",
+    "type": "word",
+    "hanzi": "高蛋白",
+    "pinyin": "gāodànbái",
+    "pinyinPlain": "gaodanbai",
+    "english": "high in protein",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "gaozhifang",
+    "type": "word",
+    "hanzi": "高脂肪",
+    "pinyin": "gāozhīfáng",
+    "pinyinPlain": "gaozhifang",
+    "english": "high in fat",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "hantangde",
+    "type": "word",
+    "hanzi": "含糖的",
+    "pinyin": "hántángde",
+    "pinyinPlain": "hantangde",
+    "english": "sugary / sweet",
+    "notes": "Also commonly taught as 甜的 (tián de).",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "ditanyinshi",
+    "type": "word",
+    "hanzi": "低碳饮食",
+    "pinyin": "dītānyǐnshí",
+    "pinyinPlain": "ditanyinshi",
+    "english": "low-carb diet",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "gaodanbaiyinshi",
+    "type": "word",
+    "hanzi": "高蛋白饮食",
+    "pinyin": "gāodànbáiyǐnshí",
+    "pinyinPlain": "gaodanbaiyinshi",
+    "english": "high-protein diet",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xian",
+    "type": "word",
+    "hanzi": "咸",
+    "pinyin": "xián",
+    "pinyinPlain": "xian",
+    "english": "salty",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "jiankang",
+    "type": "word",
+    "hanzi": "健康",
+    "pinyin": "jiànkāng",
+    "pinyinPlain": "jiankang",
+    "english": "healthy",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chaozhongde",
+    "type": "word",
+    "hanzi": "超重的",
+    "pinyin": "chāozhòngde",
+    "pinyinPlain": "chaozhongde",
+    "english": "overweight",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "kuaican",
+    "type": "word",
+    "hanzi": "快餐",
+    "pinyin": "kuàicān",
+    "pinyinPlain": "kuaican",
+    "english": "fast food",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "zhe-shi-wei-naxie-xiang-yao-baochi-jiankang-de-ren-zhunbei-de",
+    "type": "phrase",
+    "hanzi": "这是为那些想要保持健康的人准备的。",
+    "pinyin": "zhè shì wèi nàxiē xiǎng yào bǎochí jiànkāng de rén zhǔnbèi de.",
+    "pinyinPlain": "zhe shi wei naxie xiang yao baochi jiankang de ren zhunbei de",
+    "english": "It is for people who want to stay healthy.",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "wo-xiwang-shiwu-shi-zheng-de-er-bushi-zha-de",
+    "type": "phrase",
+    "hanzi": "我希望食物是蒸的，而不是炸的。",
+    "pinyin": "wǒ xīwàng shíwù shì zhēng de, ér búshì zhá de.",
+    "pinyinPlain": "wo xiwang shiwu shi zheng de er bushi zha de",
+    "english": "I hope the food is steamed, not fried.",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xiang-yao-baochi-jiankang-de-ren-you-dongxi-ke-chi",
+    "type": "phrase",
+    "hanzi": "想要保持健康的人有东西可吃。",
+    "pinyin": "xiǎng yào bǎochí jiànkāng de rén yǒu dōngxi kě chī.",
+    "pinyinPlain": "xiang yao baochi jiankang de ren you dongxi ke chi",
+    "english": "People who want to stay healthy have something to eat.",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "shupian",
+    "type": "word",
+    "hanzi": "薯片",
+    "pinyin": "shǔpiàn",
+    "pinyinPlain": "shupian",
+    "english": "potato chips",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "niurougan",
+    "type": "word",
+    "hanzi": "牛肉干",
+    "pinyin": "niúròugān",
+    "pinyinPlain": "niurougan",
+    "english": "beef jerky",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "tamen-yong-tai-duo-de-you-zuofan",
+    "type": "phrase",
+    "hanzi": "他们用太多的油做饭",
+    "pinyin": "tāmen yòng tài duō de yóu zuòfàn",
+    "pinyinPlain": "tamen yong tai duo de you zuofan",
+    "english": "They cook with too much oil.",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xilanhua",
+    "type": "word",
+    "hanzi": "西兰花",
+    "pinyin": "xīlánhuā",
+    "pinyinPlain": "xilanhua",
+    "english": "broccoli",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "xiaobaicai",
+    "type": "word",
+    "hanzi": "小白菜",
+    "pinyin": "xiǎobáicài",
+    "pinyinPlain": "xiaobaicai",
+    "english": "bok choy",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "donggua",
+    "type": "word",
+    "hanzi": "冬瓜",
+    "pinyin": "dōngguā",
+    "pinyinPlain": "donggua",
+    "english": "winter melon",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "chushi",
+    "type": "word",
+    "hanzi": "厨师",
+    "pinyin": "chúshī",
+    "pinyinPlain": "chushi",
+    "english": "chef",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "huluobo",
+    "type": "word",
+    "hanzi": "胡萝卜",
+    "pinyin": "húluóbo",
+    "pinyinPlain": "huluobo",
+    "english": "carrot",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
+  },
+  {
+    "id": "huanggua",
+    "type": "word",
+    "hanzi": "黄瓜",
+    "pinyin": "huángguā",
+    "pinyinPlain": "huanggua",
+    "english": "cucumber",
+    "category": "Food & Drink",
+    "addedAt": "2026-12-25"
   }
 ]
