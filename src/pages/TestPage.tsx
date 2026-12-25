@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AudioButtons } from '../components/AudioButtons'
 import { useProgress } from '../context/ProgressContext'
 import { choiceLabel, expectedAnswer, matchesWrittenAnswer, promptFor } from '../lib/answers'
 import { categoriesOf, filterCards, flashcards } from '../lib/cards'
@@ -337,9 +338,14 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
               <p className="muted text-sm">Question {index + 1}</p>
               {question.type === 'truefalse' ? (
                 <>
-                  <p className="mt-2 text-xl font-bold">
-                    {question.prompt} = {question.shownAnswer}?
-                  </p>
+                  <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+                    <p className="text-xl font-bold">
+                      {question.prompt} = {question.shownAnswer}?
+                    </p>
+                    {config.direction === 'zh-en' && question.card ? (
+                      <AudioButtons cardId={question.card.id} hanzi={question.card.hanzi} />
+                    ) : null}
+                  </div>
                   <div className="mt-3 flex gap-2">
                     {['true', 'false'].map((value) => (
                       <button
@@ -357,7 +363,12 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
               ) : null}
               {question.type === 'choice' && question.choices ? (
                 <>
-                  <p className="hanzi mt-2 text-3xl">{question.prompt}</p>
+                  <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+                    <p className="hanzi text-3xl">{question.prompt}</p>
+                    {config.direction === 'zh-en' && question.card ? (
+                      <AudioButtons cardId={question.card.id} hanzi={question.card.hanzi} />
+                    ) : null}
+                  </div>
                   <div className="mt-3 grid gap-2">
                     {question.choices.map((choice) => (
                       <button
@@ -375,7 +386,12 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
               ) : null}
               {question.type === 'written' ? (
                 <>
-                  <p className="hanzi mt-2 text-3xl">{question.prompt}</p>
+                  <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+                    <p className="hanzi text-3xl">{question.prompt}</p>
+                    {config.direction === 'zh-en' && question.card ? (
+                      <AudioButtons cardId={question.card.id} hanzi={question.card.hanzi} />
+                    ) : null}
+                  </div>
                   <input
                     type="text"
                     className="mt-3"
@@ -392,8 +408,13 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                 <div className="mt-3 grid gap-3">
                   <p className="font-semibold">Match each prompt with the correct answer.</p>
                   {question.pairs.map((pair) => (
-                    <label key={pair.card.id} className="grid gap-1">
-                      <span>{promptFor(pair.card, config.direction)}</span>
+                    <div key={pair.card.id} className="grid gap-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>{promptFor(pair.card, config.direction)}</span>
+                        {config.direction === 'zh-en' ? (
+                          <AudioButtons cardId={pair.card.id} hanzi={pair.card.hanzi} />
+                        ) : null}
+                      </div>
                       <select
                         disabled={submitted}
                         value={matchAnswers[`${question.id}:${pair.card.id}`] ?? ''}
@@ -411,7 +432,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                           </option>
                         ))}
                       </select>
-                    </label>
+                    </div>
                   ))}
                 </div>
               ) : null}

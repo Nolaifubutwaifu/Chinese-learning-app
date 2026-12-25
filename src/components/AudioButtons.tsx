@@ -1,41 +1,58 @@
-import { speakChinese } from '../lib/speech'
+import { useSyncExternalStore, type MouseEvent, type PointerEvent } from 'react'
+import { getPlaybackState, playCardAudio, subscribePlayback } from '../lib/speech'
 import { SpeakerIcon } from './Icons'
 
+function stopCardGesture(event: MouseEvent | PointerEvent) {
+  event.stopPropagation()
+}
+
 export function AudioButtons({
-  text,
+  cardId,
+  hanzi,
   enabled = true,
 }: {
-  text: string
+  cardId: string
+  hanzi: string
   enabled?: boolean
 }) {
+  const playback = useSyncExternalStore(subscribePlayback, getPlaybackState, getPlaybackState)
   if (!enabled) return null
+
+  const playingNormal = playback.cardId === cardId && playback.rate === 1
+  const playingSlow = playback.cardId === cardId && playback.rate === 0.7
+
   return (
-    <div className="flex items-center gap-2">
+    <div
+      className="audio-controls"
+      onClick={stopCardGesture}
+      onPointerDown={stopCardGesture}
+      onPointerUp={stopCardGesture}
+      onPointerCancel={stopCardGesture}
+    >
       <button
         type="button"
-        className="btn btn-ghost"
-        style={{ padding: '0.45rem 0.7rem' }}
+        className={`btn btn-listen ${playingNormal ? 'is-playing' : ''}`}
         onClick={(event) => {
-          event.stopPropagation()
-          speakChinese(text, 1)
+          stopCardGesture(event)
+          playCardAudio(cardId, hanzi, 1)
         }}
-        aria-label="Play pronunciation"
-        title="Play pronunciation"
+        aria-label="Listen"
+        title="Listen"
       >
         <SpeakerIcon />
+        Listen
       </button>
       <button
         type="button"
-        className="btn btn-ghost"
-        style={{ padding: '0.45rem 0.7rem', fontSize: '0.78rem' }}
+        className={`btn btn-listen-slow ${playingSlow ? 'is-playing' : ''}`}
         onClick={(event) => {
-          event.stopPropagation()
-          speakChinese(text, 0.7)
+          stopCardGesture(event)
+          playCardAudio(cardId, hanzi, 0.7)
         }}
-        aria-label="Play slow pronunciation"
-        title="Slow 0.7x"
+        aria-label="Listen slowly"
+        title="Listen slowly"
       >
-        0.7x
+        Slow
       </button>
     </div>
   )

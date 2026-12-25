@@ -6,7 +6,7 @@ import { Modal, ToggleRow } from '../components/Modal'
 import { ProgressRing } from '../components/ProgressRing'
 import { useProgress } from '../context/ProgressContext'
 import { filterCards, flashcards } from '../lib/cards'
-import { speakChinese } from '../lib/speech'
+import { playCardAudio } from '../lib/speech'
 import { shuffle } from '../lib/shuffle'
 import type { DeckFilter, Flashcard, FrontFace } from '../types'
 
@@ -148,7 +148,7 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
       } else if (event.key.toLowerCase() === 's' && current) {
         toggleStar(current.id)
       } else if (event.key.toLowerCase() === 'a' && current && flashcardOptions.audioEnabled) {
-        speakChinese(current.hanzi, 1)
+        playCardAudio(current.id, current.hanzi, 1)
       } else if (event.key.toLowerCase() === 'z') {
         undo()
       }

@@ -30,6 +30,15 @@ Edit `src/data/flashcards.json`. Each card needs:
 
 When you add a phrase, also add its component words (`type: "word"`) and link them with `phraseId` / `wordIds`.
 
+Then generate pronunciation audio:
+
+```bash
+python3 -m pip install gTTS
+python3 scripts/generate-audio.py
+```
+
+The script writes `public/audio/<card.id>.mp3` with Google Translate `zh-CN` speech and skips files that already exist unless you pass `--force`.
+
 ## Local development
 
 ```bash

@@ -37,7 +37,7 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
             {card.notes ? <p className="muted mt-1 text-sm">{card.notes}</p> : null}
           </div>
           <div className="flex items-center gap-2 md:justify-end">
-            <AudioButtons text={card.hanzi} />
+            <AudioButtons cardId={card.id} hanzi={card.hanzi} />
             <button
               type="button"
               className="btn btn-ghost"

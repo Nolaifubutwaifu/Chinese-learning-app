@@ -156,6 +156,7 @@ textarea {
 }
 
 .flip-scene {
+  position: relative;
   perspective: 1400px;
 }
 
@@ -189,6 +190,58 @@ textarea {
 
 .flip-back {
   transform: rotateY(180deg);
+}
+
+.flip-face.has-audio {
+  padding-bottom: 5.2rem;
+}
+
+.flip-audio {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1rem;
+  z-index: 3;
+  transform: translateX(-50%);
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-listen,
+.btn-listen-slow {
+  background: #4255ff;
+  color: white;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.95rem;
+}
+
+.btn-listen:hover,
+.btn-listen-slow:hover {
+  background: #3644e0;
+}
+
+.btn-listen-slow {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.btn-listen.is-playing,
+.btn-listen-slow.is-playing {
+  box-shadow: 0 0 0 3px rgba(66, 85, 255, 0.35);
+  animation: listen-pulse 1s ease-in-out infinite;
+}
+
+@keyframes listen-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
 }
 
 .swipe-card {
