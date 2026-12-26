@@ -22,7 +22,7 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
   const current = cards[Math.min(index, Math.max(cards.length - 1, 0))]
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
+    <div className="page-main mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
       <section>
         <p className="muted text-sm font-semibold uppercase tracking-[0.18em]">Study set</p>
         <h1 className="mt-2 text-4xl font-black md:text-5xl">{SET_TITLE}</h1>

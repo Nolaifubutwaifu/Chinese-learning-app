@@ -238,7 +238,7 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
     dragX > 40 ? 'var(--know)' : dragX < -40 ? 'var(--learn)' : 'transparent'
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
+    <div className="page-main mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to="/" className="muted no-underline">
           ← Set overview

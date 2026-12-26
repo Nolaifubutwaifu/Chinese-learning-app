@@ -2,9 +2,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AudioButtons } from '../components/AudioButtons'
 import { Modal, ToggleRow } from '../components/Modal'
+import { StudyPrompt } from '../components/StudyPrompt'
 import { useProgress } from '../context/ProgressContext'
-import { choiceLabel, expectedAnswer, matchesWrittenAnswer, promptFor } from '../lib/answers'
+import {
+  choiceLabel,
+  expectedAnswer,
+  matchesWrittenAnswer,
+  promptFor,
+  recallHint,
+} from '../lib/answers'
 import { filterCards, flashcards } from '../lib/cards'
+import { hanziPromptClass } from '../lib/hanzi'
 import { buildChoices } from '../lib/distractors'
 import { shuffle } from '../lib/shuffle'
 import type { DeckFilter, Flashcard, LearnLevel, StudyDirection } from '../types'
@@ -44,8 +52,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const [roundCards, setRoundCards] = useState<Flashcard[]>([])
   const [current, setCurrent] = useState<Flashcard | null>(null)
   const [kind, setKind] = useState<QuestionKind>('choice')
+  const [questionDirection, setQuestionDirection] = useState<StudyDirection>('zh-en')
   const [choices, setChoices] = useState<Flashcard[]>([])
   const [typed, setTyped] = useState('')
+  const [hintOpen, setHintOpen] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [checkpoint, setCheckpoint] = useState(false)
   const [complete, setComplete] = useState(false)
@@ -67,7 +77,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     }
     const unseen = unfinished.filter((card) => getLearnLevel(card.id) === 'unseen')
     const familiar = unfinished.filter((card) => getLearnLevel(card.id) === 'familiar')
-    const next = shuffle([...unseen, ...familiar]).slice(0, ROUND_SIZE)
+    const next = [...shuffle(familiar), ...shuffle(unseen)].slice(0, ROUND_SIZE)
     setRoundCards(next)
     setQueue(next)
     setCheckpoint(false)
@@ -79,19 +89,27 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     present(next[0] ?? null, cards)
   }
 
+  const directionForCard = (card: Flashcard): StudyDirection => {
+    if (learnOptions.direction === 'en-zh') return 'en-zh'
+    return getLearnLevel(card.id) === 'unseen' ? 'zh-en' : 'en-zh'
+  }
+
   const present = (card: Flashcard | null, sourcePool: Flashcard[]) => {
     setCurrent(card)
     setTyped('')
+    setHintOpen(false)
     setFeedback(null)
     if (!card) return
     const level = getLearnLevel(card.id)
+    const direction = directionForCard(card)
     const writtenEnabled = learnOptions.written || !learnOptions.multipleChoice
     const choiceEnabled = learnOptions.multipleChoice || !learnOptions.written
     const useWritten = writtenEnabled && (!choiceEnabled || level !== 'unseen')
     const nextKind: QuestionKind = useWritten ? 'written' : 'choice'
+    setQuestionDirection(direction)
     setKind(nextKind)
     if (nextKind === 'choice') {
-      setChoices(buildChoices(card, sourcePool, learnOptions.direction))
+      setChoices(buildChoices(card, sourcePool, direction))
     }
   }
 
@@ -130,13 +148,13 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     setFeedback({
       correct,
       card: current,
-      given: choiceLabel(choice, learnOptions.direction),
+      given: choiceLabel(choice, questionDirection),
     })
   }
 
   const submitWritten = () => {
     if (!current || feedback) return
-    const correct = matchesWrittenAnswer(typed, current, learnOptions.direction)
+    const correct = matchesWrittenAnswer(typed, current, questionDirection)
     setFeedback({ correct, card: current, given: typed })
   }
 
@@ -209,7 +227,8 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
           need another correct answer
         </p>
         <p className="muted mt-2">
-          Terms become mastered after a correct multiple-choice answer and a later written recall.
+          Terms become mastered after Mandarin → English recognition and a later English → Mandarin
+          written recall.
         </p>
         <button type="button" className="btn btn-primary mt-6" onClick={() => startRound(pool)}>
           Continue
@@ -219,7 +238,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
+    <div className="page-main mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
       <div className="flex items-center justify-between gap-3">
         <Link to="/" className="muted no-underline">
           ← Set overview
@@ -229,10 +248,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         </button>
       </div>
 
-      <div>
-        <div className="mb-2 flex justify-between text-sm">
+      <div className="learn-progress">
+        <div className="mb-2 flex justify-between gap-3 text-sm">
           <span className="muted">Learn progress</span>
-          <span>
+          <span className="tabular-nums">
             {masteredCount} / {pool.length} mastered
           </span>
         </div>
@@ -245,30 +264,39 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       </div>
 
       {current && sessionReady ? (
-        <section className="card-surface rounded-[1.4rem] p-6">
-          <p className="muted text-sm uppercase tracking-[0.16em]">
-            {kind === 'choice' ? 'Multiple choice' : 'Written'} · Round of {roundCards.length}
-          </p>
-          <div className="mt-4 flex items-start justify-between gap-3">
-            <div>
-              {learnOptions.direction === 'zh-en' ? (
-                <>
-                  <p className="hanzi text-5xl">{promptFor(current, learnOptions.direction)}</p>
-                  <p className="pinyin mt-2">{current.pinyin}</p>
-                </>
-              ) : (
-                <p className="text-3xl font-bold">{promptFor(current, learnOptions.direction)}</p>
-              )}
-            </div>
-            {learnOptions.direction === 'zh-en' ? (
-              <AudioButtons cardId={current.id} hanzi={current.hanzi} />
-            ) : null}
-          </div>
+        <section className="card-surface study-card rounded-[1.4rem]">
+          <StudyPrompt
+            eyebrow={
+              kind === 'written' && questionDirection === 'en-zh'
+                ? 'Write in Mandarin · Active recall'
+                : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · Round of ${roundCards.length}`
+            }
+            text={promptFor(current, questionDirection)}
+            pinyin={questionDirection === 'zh-en' ? current.pinyin : undefined}
+            cardId={current.id}
+            hanzi={current.hanzi}
+            showAudio={questionDirection === 'zh-en'}
+            isHanzi={questionDirection === 'zh-en'}
+            extra={
+              kind === 'written' && questionDirection === 'en-zh' && !feedback ? (
+                <div className="recall-hint">
+                  <button
+                    type="button"
+                    className="hint-toggle"
+                    onClick={() => setHintOpen((value) => !value)}
+                  >
+                    {hintOpen ? 'Hide hint' : 'Need a hint?'}
+                  </button>
+                  {hintOpen ? <p className="muted mt-2 text-sm">{recallHint(current)}</p> : null}
+                </div>
+              ) : null
+            }
+          />
 
           {kind === 'choice' ? (
             <div className="mt-6 grid gap-3">
               {choices.map((choice, index) => {
-                const selected = feedback?.given === choiceLabel(choice, learnOptions.direction)
+                const selected = feedback?.given === choiceLabel(choice, questionDirection)
                 const isCorrect = choice.id === current.id
                 const className = feedback
                   ? isCorrect
@@ -283,9 +311,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                     type="button"
                     className={className}
                     onClick={() => submitChoice(choice)}
+                    disabled={Boolean(feedback)}
                   >
                     <span className="muted mr-2">{index + 1}</span>
-                    {choiceLabel(choice, learnOptions.direction)}
+                    {choiceLabel(choice, questionDirection)}
                   </button>
                 )
               })}
@@ -314,15 +343,31 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                 value={typed}
                 onChange={(event) => setTyped(event.target.value)}
                 placeholder={
-                  learnOptions.direction === 'zh-en'
-                    ? 'Type the English meaning'
-                    : 'Type Hanzi or Pinyin'
+                  questionDirection === 'zh-en' ? 'Type the English meaning' : 'Type Hanzi or Pinyin'
                 }
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                disabled={Boolean(feedback)}
                 autoFocus
               />
-              <button type="submit" className="btn btn-primary mt-3">
-                Check
-              </button>
+              {!feedback ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="submit" className="btn btn-primary">
+                    Check
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() =>
+                      setFeedback({ correct: false, card: current, given: "Don't know" })
+                    }
+                  >
+                    Don't know?
+                  </button>
+                </div>
+              ) : null}
             </form>
           )}
 
@@ -331,11 +376,17 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
               <p className="font-bold" style={{ color: feedback.correct ? 'var(--know)' : 'var(--danger)' }}>
                 {feedback.correct ? 'Correct' : 'Not quite'}
               </p>
-              {!feedback.correct ? (
+              {!feedback.correct && questionDirection === 'zh-en' ? (
                 <p className="mt-2">
-                  Answer: <strong>{expectedAnswer(feedback.card, learnOptions.direction)}</strong>
+                  Answer: <strong>{expectedAnswer(feedback.card, 'zh-en')}</strong>
                 </p>
               ) : null}
+              <div className="feedback-reveal mt-3">
+                <p className={`hanzi hanzi-prompt ${hanziPromptClass(feedback.card.hanzi)}`}>
+                  {feedback.card.hanzi}
+                </p>
+                <p className="pinyin prompt-pinyin">{feedback.card.pinyin}</p>
+              </div>
               <div className="mt-3">
                 <AudioButtons cardId={feedback.card.id} hanzi={feedback.card.hanzi} />
               </div>
@@ -361,7 +412,8 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       )}
 
       <p className="muted text-sm">
-        Still learning: {remaining.length} · Familiar cards move from multiple choice to written recall.
+        Still learning: {remaining.length} · Familiar cards move from Mandarin → English recognition to
+        English → Mandarin written recall.
       </p>
 
       {optionsOpen ? (
@@ -375,7 +427,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                 setLearnOptions({ direction: event.target.value as StudyDirection })
               }
             >
-              <option value="zh-en">Mandarin → English</option>
+              <option value="zh-en">Mandarin → English, then write Mandarin</option>
               <option value="en-zh">English → Mandarin / Pinyin</option>
             </select>
           </label>

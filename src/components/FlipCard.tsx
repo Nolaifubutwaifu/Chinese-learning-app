@@ -1,3 +1,4 @@
+import { hanziPromptClass } from '../lib/hanzi'
 import type { Flashcard, FrontFace } from '../types'
 import { AudioButtons } from './AudioButtons'
 
@@ -14,7 +15,7 @@ function FaceContent({
     return (
       <>
         <p className="muted mb-3 text-sm uppercase tracking-[0.16em]">English</p>
-        <p className="text-center text-3xl font-bold md:text-4xl">{card.english}</p>
+        <p className="english-prompt text-center">{card.english}</p>
         {card.notes ? <p className="muted mt-4 max-w-md text-center text-sm">{card.notes}</p> : null}
       </>
     )
@@ -23,9 +24,9 @@ function FaceContent({
   return (
     <>
       <p className="muted mb-3 text-sm uppercase tracking-[0.16em]">Mandarin</p>
-      <p className="hanzi text-center text-5xl md:text-6xl">{card.hanzi}</p>
+      <p className={`hanzi hanzi-prompt text-center ${hanziPromptClass(card.hanzi)}`}>{card.hanzi}</p>
       {showPinyin || face === 'hanzi-pinyin' ? (
-        <p className="pinyin mt-3 text-xl">{card.pinyin}</p>
+        <p className="pinyin prompt-pinyin text-center">{card.pinyin}</p>
       ) : null}
       {card.notes ? <p className="muted mt-4 max-w-md text-center text-sm">{card.notes}</p> : null}
     </>

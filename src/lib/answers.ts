@@ -1,4 +1,5 @@
 import type { Flashcard, StudyDirection } from '../types'
+import { hanziCharCount } from './hanzi'
 
 const TONE_MAP: Record<string, string> = {
   ā: 'a',
@@ -42,7 +43,26 @@ export function stripTones(value: string): string {
     .map((char) => TONE_MAP[char] ?? char)
     .join('')
     .replace(/u:/g, 'v')
+    .replace(/ü/g, 'v')
     .replace(/\s+/g, '')
+}
+
+export function compactPinyin(value: string): string {
+  return stripTones(value)
+    .replace(/[1-5]/g, '')
+    .replace(/v/g, 'u')
+}
+
+export function matchesMandarinAnswer(input: string, card: Flashcard): boolean {
+  const normalized = normalizeAnswer(input)
+  if (!normalized) return false
+
+  const hanzi = normalizeAnswer(card.hanzi).replace(/\s+/g, '')
+  if (normalized.replace(/\s+/g, '') === hanzi) return true
+
+  const typed = compactPinyin(input)
+  const expected = compactPinyin(card.pinyinPlain || card.pinyin)
+  return Boolean(typed) && typed === expected
 }
 
 function englishVariants(english: string): string[] {
@@ -76,21 +96,16 @@ export function matchesWrittenAnswer(
     return variants.some((variant) => variant.replace(/\s+/g, '') === normalized.replace(/\s+/g, ''))
   }
 
-  const hanzi = normalizeAnswer(card.hanzi)
-  if (normalized === hanzi || normalized.replace(/\s+/g, '') === hanzi.replace(/\s+/g, '')) {
-    return true
-  }
-
-  const pinyin = normalizeAnswer(card.pinyin)
-  if (normalized === pinyin || normalized.replace(/\s+/g, '') === pinyin.replace(/\s+/g, '')) {
-    return true
-  }
-
-  const plain = stripTones(card.pinyinPlain || card.pinyin)
-  const typedPlain = stripTones(input)
-  return typedPlain === plain
+  return matchesMandarinAnswer(input, card)
 }
 
 export function choiceLabel(card: Flashcard, direction: StudyDirection): string {
   return direction === 'zh-en' ? card.english : `${card.hanzi}  ${card.pinyin}`
+}
+
+export function recallHint(card: Flashcard): string {
+  const chars = hanziCharCount(card.hanzi)
+  const first = (card.pinyinPlain || card.pinyin).trim().charAt(0).toLowerCase()
+  const charLabel = chars === 1 ? 'character' : 'characters'
+  return `${chars} ${charLabel} · starts with ${first}`
 }

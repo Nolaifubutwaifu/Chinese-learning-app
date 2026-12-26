@@ -24,14 +24,25 @@ export function TopBar({
             </span>
             <span className="font-bold">Mandarin Flashcards</span>
           </Link>
-          <a
-            href="https://taigaprojects.space"
-            className="muted text-sm no-underline hover:underline"
-          >
-            taigaprojects.space
-          </a>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://taigaprojects.space"
+              className="muted hidden text-sm no-underline hover:underline sm:inline"
+            >
+              taigaprojects.space
+            </a>
+            <button
+              type="button"
+              className="btn btn-ghost theme-toggle-mobile"
+              style={{ padding: '0.45rem 0.7rem' }}
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
+        <div className="filter-scroll">
           {(
             [
               ['all', 'All'],
@@ -56,7 +67,7 @@ export function TopBar({
               const category = event.target.value
               onFilterChange(category ? { kind: 'category', category } : { kind: 'all' })
             }}
-            style={{ width: 'auto', padding: '0.4rem 0.7rem', borderRadius: 999 }}
+            className="category-filter"
           >
             <option value="">Category</option>
             {categories.map((category) => (
@@ -67,7 +78,7 @@ export function TopBar({
           </select>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost theme-toggle-desktop"
             style={{ padding: '0.45rem 0.7rem' }}
             onClick={toggleTheme}
             aria-label="Toggle theme"
