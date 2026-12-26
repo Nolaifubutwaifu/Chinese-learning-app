@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useProgress } from '../context/ProgressContext'
 import { filterCards, flashcards } from '../lib/cards'
+import { hanziListClass } from '../lib/hanzi'
 import { formatTime, shuffle } from '../lib/shuffle'
 import type { DeckFilter, Flashcard } from '../types'
 
@@ -140,7 +141,7 @@ export function MatchPage({ filter }: { filter: DeckFilter }) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6">
+    <div className="page-main mx-auto max-w-4xl px-4 py-6">
       <div className="mb-5 flex items-center justify-between">
         <Link to="/" className="muted no-underline">
           ← Set overview
@@ -160,7 +161,9 @@ export function MatchPage({ filter }: { filter: DeckFilter }) {
               onClick={() => onTile(tile)}
               disabled={isMatched}
             >
-              <span className={tile.side === 'zh' ? 'hanzi text-2xl' : ''}>{tile.label}</span>
+              <span className={tile.side === 'zh' ? `hanzi hanzi-match ${hanziListClass(tile.label)}` : ''}>
+                {tile.label}
+              </span>
             </button>
           )
         })}

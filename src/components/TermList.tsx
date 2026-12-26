@@ -1,4 +1,5 @@
 import { useProgress } from '../context/ProgressContext'
+import { hanziListClass } from '../lib/hanzi'
 import type { Flashcard } from '../types'
 import { AudioButtons } from './AudioButtons'
 import { MasteryBadge, TypeBadge } from './Badges'
@@ -29,7 +30,7 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
               <MasteryBadge status={getMastery(card.id)} />
               <span className="muted text-xs">{card.category}</span>
             </div>
-            <p className="hanzi text-3xl">{card.hanzi}</p>
+            <p className={`hanzi hanzi-list ${hanziListClass(card.hanzi)}`}>{card.hanzi}</p>
             <p className="pinyin mt-1">{card.pinyin}</p>
           </div>
           <div>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AudioButtons } from '../components/AudioButtons'
+import { StudyPrompt } from '../components/StudyPrompt'
 import { useProgress } from '../context/ProgressContext'
 import { choiceLabel, expectedAnswer, matchesWrittenAnswer, promptFor } from '../lib/answers'
 import { categoriesOf, filterCards, flashcards } from '../lib/cards'
@@ -189,7 +189,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
 
   if (!questions) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-8">
+      <div className="page-main mx-auto max-w-2xl px-4 py-8">
         <Link to="/" className="muted no-underline">
           ← Set overview
         </Link>
@@ -303,7 +303,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
   const result = submitted ? grade() : null
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="page-main mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-black">{submitted ? 'Test results' : 'Practice test'}</h1>
         <Link to="/" className="muted no-underline">
@@ -334,18 +334,21 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
         {questions.map((question, index) => {
           const detail = result?.details[index]
           return (
-            <article key={question.id} className="card-surface rounded-2xl p-5">
-              <p className="muted text-sm">Question {index + 1}</p>
+            <article key={question.id} className="card-surface study-card rounded-2xl">
               {question.type === 'truefalse' ? (
                 <>
-                  <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-                    <p className="text-xl font-bold">
-                      {question.prompt} = {question.shownAnswer}?
-                    </p>
-                    {config.direction === 'zh-en' && question.card ? (
-                      <AudioButtons cardId={question.card.id} hanzi={question.card.hanzi} />
-                    ) : null}
-                  </div>
+                  <StudyPrompt
+                    eyebrow={`Question ${index + 1}`}
+                    text={question.prompt ?? ''}
+                    pinyin={config.direction === 'zh-en' ? question.card?.pinyin : undefined}
+                    cardId={question.card?.id}
+                    hanzi={question.card?.hanzi}
+                    showAudio={config.direction === 'zh-en' && Boolean(question.card)}
+                    isHanzi={config.direction === 'zh-en'}
+                    extra={
+                      <p className="mt-3 text-lg font-semibold">= {question.shownAnswer}?</p>
+                    }
+                  />
                   <div className="mt-3 flex gap-2">
                     {['true', 'false'].map((value) => (
                       <button
@@ -363,13 +366,16 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
               ) : null}
               {question.type === 'choice' && question.choices ? (
                 <>
-                  <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-                    <p className="hanzi text-3xl">{question.prompt}</p>
-                    {config.direction === 'zh-en' && question.card ? (
-                      <AudioButtons cardId={question.card.id} hanzi={question.card.hanzi} />
-                    ) : null}
-                  </div>
-                  <div className="mt-3 grid gap-2">
+                  <StudyPrompt
+                    eyebrow={`Question ${index + 1}`}
+                    text={question.prompt ?? ''}
+                    pinyin={config.direction === 'zh-en' ? question.card?.pinyin : undefined}
+                    cardId={question.card?.id}
+                    hanzi={question.card?.hanzi}
+                    showAudio={config.direction === 'zh-en' && Boolean(question.card)}
+                    isHanzi={config.direction === 'zh-en'}
+                  />
+                  <div className="mt-4 grid gap-2">
                     {question.choices.map((choice) => (
                       <button
                         key={choice.id}
@@ -386,12 +392,15 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
               ) : null}
               {question.type === 'written' ? (
                 <>
-                  <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-                    <p className="hanzi text-3xl">{question.prompt}</p>
-                    {config.direction === 'zh-en' && question.card ? (
-                      <AudioButtons cardId={question.card.id} hanzi={question.card.hanzi} />
-                    ) : null}
-                  </div>
+                  <StudyPrompt
+                    eyebrow={`Question ${index + 1}`}
+                    text={question.prompt ?? ''}
+                    pinyin={config.direction === 'zh-en' ? question.card?.pinyin : undefined}
+                    cardId={question.card?.id}
+                    hanzi={question.card?.hanzi}
+                    showAudio={config.direction === 'zh-en' && Boolean(question.card)}
+                    isHanzi={config.direction === 'zh-en'}
+                  />
                   <input
                     type="text"
                     className="mt-3"
@@ -405,16 +414,19 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                 </>
               ) : null}
               {question.type === 'matching' && question.pairs ? (
-                <div className="mt-3 grid gap-3">
+                <div className="grid gap-3">
+                  <p className="muted text-sm">Question {index + 1}</p>
                   <p className="font-semibold">Match each prompt with the correct answer.</p>
                   {question.pairs.map((pair) => (
-                    <div key={pair.card.id} className="grid gap-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span>{promptFor(pair.card, config.direction)}</span>
-                        {config.direction === 'zh-en' ? (
-                          <AudioButtons cardId={pair.card.id} hanzi={pair.card.hanzi} />
-                        ) : null}
-                      </div>
+                    <div key={pair.card.id} className="grid gap-2">
+                      <StudyPrompt
+                        text={promptFor(pair.card, config.direction)}
+                        pinyin={config.direction === 'zh-en' ? pair.card.pinyin : undefined}
+                        cardId={pair.card.id}
+                        hanzi={pair.card.hanzi}
+                        showAudio={config.direction === 'zh-en'}
+                        isHanzi={config.direction === 'zh-en'}
+                      />
                       <select
                         disabled={submitted}
                         value={matchAnswers[`${question.id}:${pair.card.id}`] ?? ''}

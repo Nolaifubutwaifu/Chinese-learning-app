@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AudioButtons } from '../components/AudioButtons'
 import { Modal, ToggleRow } from '../components/Modal'
+import { StudyPrompt } from '../components/StudyPrompt'
 import { useProgress } from '../context/ProgressContext'
 import { choiceLabel, expectedAnswer, matchesWrittenAnswer, promptFor } from '../lib/answers'
 import { filterCards, flashcards } from '../lib/cards'
@@ -219,7 +220,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
+    <div className="page-main mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
       <div className="flex items-center justify-between gap-3">
         <Link to="/" className="muted no-underline">
           ← Set overview
@@ -229,10 +230,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         </button>
       </div>
 
-      <div>
-        <div className="mb-2 flex justify-between text-sm">
+      <div className="learn-progress">
+        <div className="mb-2 flex justify-between gap-3 text-sm">
           <span className="muted">Learn progress</span>
-          <span>
+          <span className="tabular-nums">
             {masteredCount} / {pool.length} mastered
           </span>
         </div>
@@ -245,25 +246,20 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       </div>
 
       {current && sessionReady ? (
-        <section className="card-surface rounded-[1.4rem] p-6">
-          <p className="muted text-sm uppercase tracking-[0.16em]">
-            {kind === 'choice' ? 'Multiple choice' : 'Written'} · Round of {roundCards.length}
-          </p>
-          <div className="mt-4 flex items-start justify-between gap-3">
-            <div>
-              {learnOptions.direction === 'zh-en' ? (
-                <>
-                  <p className="hanzi text-5xl">{promptFor(current, learnOptions.direction)}</p>
-                  <p className="pinyin mt-2">{current.pinyin}</p>
-                </>
-              ) : (
-                <p className="text-3xl font-bold">{promptFor(current, learnOptions.direction)}</p>
-              )}
-            </div>
-            {learnOptions.direction === 'zh-en' ? (
-              <AudioButtons cardId={current.id} hanzi={current.hanzi} />
-            ) : null}
-          </div>
+        <section className="card-surface study-card rounded-[1.4rem]">
+          <StudyPrompt
+            eyebrow={
+              <>
+                {kind === 'choice' ? 'Multiple choice' : 'Written'} · Round of {roundCards.length}
+              </>
+            }
+            text={promptFor(current, learnOptions.direction)}
+            pinyin={learnOptions.direction === 'zh-en' ? current.pinyin : undefined}
+            cardId={current.id}
+            hanzi={current.hanzi}
+            showAudio={learnOptions.direction === 'zh-en'}
+            isHanzi={learnOptions.direction === 'zh-en'}
+          />
 
           {kind === 'choice' ? (
             <div className="mt-6 grid gap-3">
