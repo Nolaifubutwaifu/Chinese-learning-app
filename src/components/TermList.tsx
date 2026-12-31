@@ -1,12 +1,23 @@
+import { useEffect, useState } from 'react'
 import { useProgress } from '../context/ProgressContext'
 import { hanziListClass } from '../lib/hanzi'
 import type { Flashcard } from '../types'
 import { AudioButtons } from './AudioButtons'
-import { MasteryBadge, TypeBadge } from './Badges'
+import { CharacterTierBadge, HskBadge, TierBadge, TypeBadge } from './Badges'
 import { StarIcon } from './Icons'
 
+const PAGE_SIZE = 40
+
 export function TermList({ cards }: { cards: Flashcard[] }) {
-  const { getMastery, isStarred, toggleStar } = useProgress()
+  const { getReview, isStarred, toggleStar } = useProgress()
+  const [page, setPage] = useState(0)
+  const pageCount = Math.max(1, Math.ceil(cards.length / PAGE_SIZE))
+  const safePage = Math.min(page, pageCount - 1)
+  const visible = cards.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
+
+  useEffect(() => {
+    setPage(0)
+  }, [cards])
 
   if (cards.length === 0) {
     return (
@@ -19,7 +30,7 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {cards.map((card) => (
+      {visible.map((card) => (
         <article
           key={card.id}
           className="card-surface grid gap-3 rounded-2xl p-4 md:grid-cols-[1.2fr_1fr_auto] md:items-center"
@@ -27,7 +38,9 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <TypeBadge type={card.type} />
-              <MasteryBadge status={getMastery(card.id)} />
+              <HskBadge level={card.hskLevel} />
+              <TierBadge tier={getReview(card.id).pinyin.tier} prefix="Pinyin" />
+              <CharacterTierBadge tier={getReview(card.id).characters.tier} />
               <span className="muted text-xs">{card.category}</span>
             </div>
             <p className={`hanzi hanzi-list ${hanziListClass(card.hanzi)}`}>{card.hanzi}</p>
@@ -51,6 +64,29 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
           </div>
         </article>
       ))}
+      {pageCount > 1 ? (
+        <div className="mt-2 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={safePage === 0}
+            onClick={() => setPage((value) => Math.max(0, value - 1))}
+          >
+            Previous
+          </button>
+          <span className="muted text-sm">
+            {safePage + 1} / {pageCount}
+          </span>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={safePage >= pageCount - 1}
+            onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}
+          >
+            Next
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

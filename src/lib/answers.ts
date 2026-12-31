@@ -80,6 +80,32 @@ export function expectedAnswer(card: Flashcard, direction: StudyDirection): stri
   return direction === 'zh-en' ? card.english : `${card.hanzi} · ${card.pinyin}`
 }
 
+export function matchesEnglishAnswer(input: string, card: Flashcard): boolean {
+  const normalized = normalizeAnswer(input)
+  if (!normalized) return false
+  const variants = englishVariants(card.english)
+  if (variants.includes(normalized) || normalizeAnswer(card.english) === normalized) {
+    return true
+  }
+  return variants.some((variant) => variant.replace(/\s+/g, '') === normalized.replace(/\s+/g, ''))
+}
+
+export function matchesPinyinAnswer(input: string, card: Flashcard): boolean {
+  const typed = compactPinyin(input)
+  const expected = compactPinyin(card.pinyinPlain || card.pinyin)
+  return Boolean(typed) && typed === expected
+}
+
+export function matchesHanziOnly(input: string, card: Flashcard): boolean {
+  const typed = normalizeAnswer(input).replace(/\s+/g, '')
+  const expected = normalizeAnswer(card.hanzi).replace(/\s+/g, '')
+  return Boolean(typed) && typed === expected
+}
+
+export function matchesCharacterRecognition(input: string, card: Flashcard): boolean {
+  return matchesEnglishAnswer(input, card) || matchesPinyinAnswer(input, card)
+}
+
 export function matchesWrittenAnswer(
   input: string,
   card: Flashcard,
@@ -89,11 +115,7 @@ export function matchesWrittenAnswer(
   if (!normalized) return false
 
   if (direction === 'zh-en') {
-    const variants = englishVariants(card.english)
-    if (variants.includes(normalized) || normalizeAnswer(card.english) === normalized) {
-      return true
-    }
-    return variants.some((variant) => variant.replace(/\s+/g, '') === normalized.replace(/\s+/g, ''))
+    return matchesEnglishAnswer(input, card)
   }
 
   return matchesMandarinAnswer(input, card)

@@ -8,11 +8,12 @@ import { useProgress } from '../context/ProgressContext'
 import { filterCards, flashcards } from '../lib/cards'
 import { playCardAudio } from '../lib/speech'
 import { shuffle } from '../lib/shuffle'
-import type { DeckFilter, Flashcard, FrontFace } from '../types'
+import type { CardProgress, DeckFilter, Flashcard, FrontFace } from '../types'
 
 interface SortAction {
   id: string
   result: 'know' | 'still'
+  previous: CardProgress | undefined
 }
 
 export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
@@ -22,7 +23,10 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
     setFlashcardOptions,
     toggleStar,
     isStarred,
-    setMastery,
+    getReview,
+    applyCardReview,
+    restoreReview,
+    reviews,
   } = useProgress()
 
   const starredKey = flashcardOptions.starredOnly || filter.kind === 'starred' ? starred.join('|') : ''
@@ -95,7 +99,13 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
   const sortCard = useCallback(
     (result: 'know' | 'still') => {
       if (!current || roundDone) return
-      setHistory((prev) => [...prev, { id: current.id, result }])
+      const previous = reviews[current.id]
+        ? {
+            pinyin: { ...getReview(current.id).pinyin },
+            characters: { ...getReview(current.id).characters },
+          }
+        : undefined
+      setHistory((prev) => [...prev, { id: current.id, result, previous }])
       const nextKnow =
         result === 'know'
           ? [...know.filter((id) => id !== current.id), current.id]
@@ -106,7 +116,11 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
           : still.filter((id) => id !== current.id)
       setKnow(nextKnow)
       setStill(nextStill)
-      setMastery(current.id, result === 'know' ? 'mastered' : 'still_learning')
+      applyCardReview(
+        current.id,
+        { correct: result === 'know', source: 'flashcards', track: 'pinyin' },
+        { writtenEnabled: false, now: new Date() },
+      )
       if (nextKnow.length + nextStill.length >= deck.length) {
         setRoundDone(true)
         return
@@ -114,7 +128,7 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
       setFlipped(false)
       setIndex((value) => Math.min(value + 1, deck.length - 1))
     },
-    [current, deck, know, roundDone, setMastery, still],
+    [applyCardReview, current, deck, getReview, know, reviews, roundDone, still],
   )
 
   const undo = useCallback(() => {
@@ -123,12 +137,12 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
     setHistory((prev) => prev.slice(0, -1))
     setKnow((prev) => prev.filter((id) => id !== last.id))
     setStill((prev) => prev.filter((id) => id !== last.id))
-    setMastery(last.id, 'not_started')
+    restoreReview(last.id, last.previous)
     setRoundDone(false)
     const restoredIndex = deck.findIndex((card) => card.id === last.id)
     setIndex(restoredIndex >= 0 ? restoredIndex : Math.max(index - 1, 0))
     setFlipped(false)
-  }, [deck, history, index, setMastery])
+  }, [deck, history, index, restoreReview])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

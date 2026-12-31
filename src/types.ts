@@ -1,14 +1,34 @@
 export type CardType = 'word' | 'phrase'
 
-export type MasteryStatus = 'not_started' | 'still_learning' | 'mastered'
+export type ReviewTier =
+  | 'new'
+  | 'learning'
+  | 'daily1'
+  | 'daily2'
+  | 'daily3'
+  | 'known'
+  | 'strong'
+  | 'mastered'
 
-export type LearnLevel = 'unseen' | 'familiar' | 'mastered'
+export type CharacterTier = 'locked' | 'new' | 'review2' | 'review3' | 'mastered'
+
+export type ReviewTrack = 'pinyin' | 'characters'
+
+export type CharacterExercise = 'recognition' | 'production'
 
 export type StudyDirection = 'zh-en' | 'en-zh'
 
 export type FrontFace = 'hanzi-pinyin' | 'hanzi' | 'english'
 
-export type DeckFilterKind = 'all' | 'words' | 'phrases' | 'starred' | 'category'
+export type DeckFilterKind = 'all' | 'starred' | 'category'
+
+export type TypeFilter = 'all' | 'words' | 'phrases'
+
+export type HskFilter = 'all' | '1' | '2' | '3' | 'none'
+
+export type HskLevel = 1 | 2 | 3
+
+export type ReviewSource = 'learn' | 'flashcards'
 
 export interface Flashcard {
   id: string
@@ -22,11 +42,14 @@ export interface Flashcard {
   phraseId?: string
   wordIds?: string[]
   addedAt: string
+  hskLevel?: HskLevel
 }
 
 export interface DeckFilter {
   kind: DeckFilterKind
   category?: string
+  type: TypeFilter
+  hsk: HskFilter
 }
 
 export interface FlashcardOptions {
@@ -56,10 +79,44 @@ export interface TestOptions {
   filter: DeckFilterKind
 }
 
+export interface CardReview {
+  tier: ReviewTier
+  dueAt: number
+  lastReviewedAt: number | null
+  lastCountedOn: string | null
+  lastPromotedOn: string | null
+  lastDemotedOn: string | null
+  reviewCount: number
+  correctCount: number
+  lapseCount: number
+  hadWrittenEnZh: boolean
+  maintenanceStep: number
+}
+
+export interface CharacterReview {
+  tier: CharacterTier
+  dueAt: number
+  unlockedAt: number | null
+  lastReviewedAt: number | null
+  lastCountedOn: string | null
+  lastPromotedOn: string | null
+  lastDemotedOn: string | null
+  reviewCount: number
+  correctCount: number
+  lapseCount: number
+  maintenanceStep: number
+  lastExercise: CharacterExercise | null
+}
+
+export interface CardProgress {
+  pinyin: CardReview
+  characters: CharacterReview
+}
+
 export interface ProgressState {
+  version: 3
   starred: string[]
-  mastery: Record<string, MasteryStatus>
-  learn: Record<string, LearnLevel>
+  reviews: Record<string, CardProgress>
   matchBestMs: number | null
   theme: 'dark' | 'light'
   flashcardOptions: FlashcardOptions

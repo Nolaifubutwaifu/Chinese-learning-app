@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useProgress } from '../context/ProgressContext'
-import { categoriesOf } from '../lib/cards'
-import type { DeckFilter } from '../types'
+import { categoriesOf, toggleTypeFilter } from '../lib/cards'
+import type { DeckFilter, HskFilter } from '../types'
 import { MoonIcon, SunIcon } from './Icons'
 
 export function TopBar({
@@ -46,8 +46,6 @@ export function TopBar({
           {(
             [
               ['all', 'All'],
-              ['words', 'Words'],
-              ['phrases', 'Phrases'],
               ['starred', 'Starred'],
             ] as const
           ).map(([kind, label]) => (
@@ -55,17 +53,48 @@ export function TopBar({
               key={kind}
               type="button"
               className={`chip ${filter.kind === kind ? 'active' : ''}`}
-              onClick={() => onFilterChange({ kind })}
+              onClick={() => onFilterChange({ ...filter, kind, category: undefined })}
+            >
+              {label}
+            </button>
+          ))}
+          {(
+            [
+              ['words', 'Words'],
+              ['phrases', 'Phrases'],
+            ] as const
+          ).map(([type, label]) => (
+            <button
+              key={type}
+              type="button"
+              className={`chip ${filter.type === type ? 'active' : ''}`}
+              onClick={() => onFilterChange({ ...filter, type: toggleTypeFilter(filter.type, type) })}
             >
               {label}
             </button>
           ))}
           <select
+            aria-label="Filter by HSK level"
+            value={filter.hsk}
+            onChange={(event) => onFilterChange({ ...filter, hsk: event.target.value as HskFilter })}
+            className="category-filter"
+          >
+            <option value="all">All levels</option>
+            <option value="1">HSK 1</option>
+            <option value="2">HSK 2</option>
+            <option value="3">HSK 3</option>
+            <option value="none">Non-HSK</option>
+          </select>
+          <select
             aria-label="Filter by category"
             value={filter.kind === 'category' ? filter.category : ''}
             onChange={(event) => {
               const category = event.target.value
-              onFilterChange(category ? { kind: 'category', category } : { kind: 'all' })
+              onFilterChange(
+                category
+                  ? { ...filter, kind: 'category', category }
+                  : { ...filter, kind: 'all', category: undefined },
+              )
             }}
             className="category-filter"
           >

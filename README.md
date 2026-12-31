@@ -1,11 +1,13 @@
 # Mandarin Flashcards
 
-A Quizlet-inspired Mandarin study app for Taiga Projects. Cards live in one editable JSON file and progress stays in the browser.
+A Quizlet-inspired Mandarin study app for Taiga Projects. Cards live in one editable JSON file and progress stays in the browser. Deck filters combine category, HSK level, and an optional Words or Phrases choice. With no type selected, every card type is shown.
+
+HSK 1–3 vocabulary follows the November 2025 HSK exam syllabus (in force July 2026), which is the current official exam list. English glosses are concise study meanings derived in part from CC-CEDICT.
 
 ## Study modes
 
 - **Flashcards** — 3D flip, swipe sorting, Track Progress, shuffle, auto-play, and keyboard shortcuts
-- **Learn** — adaptive rounds of up to 7 cards, multiple choice then written recall
+- **Learn** — spaced-repetition rounds of due cards first, then new terms, with mastery tiers from Learning through Mastered
 - **Test** — configurable practice exam with True/False, Multiple Choice, Matching, and Written questions
 - **Match** — timed 12-tile matching game with a 1 second miss penalty
 
@@ -23,6 +25,7 @@ Edit `src/data/flashcards.json`. Each card needs:
   "english": "Hello",
   "notes": "Optional usage note",
   "category": "Greetings",
+  "hskLevel": 1,
   "wordIds": ["ni", "hao"],
   "addedAt": "2026-12-25"
 }

@@ -7,10 +7,11 @@ import { HomePage } from './pages/HomePage'
 import { LearnPage } from './pages/LearnPage'
 import { MatchPage } from './pages/MatchPage'
 import { TestPage } from './pages/TestPage'
+import { defaultDeckFilter } from './lib/cards'
 import type { DeckFilter } from './types'
 
 function Shell() {
-  const [filter, setFilter] = useState<DeckFilter>({ kind: 'all' })
+  const [filter, setFilter] = useState<DeckFilter>(defaultDeckFilter)
 
   return (
     <div className="app-shell">
