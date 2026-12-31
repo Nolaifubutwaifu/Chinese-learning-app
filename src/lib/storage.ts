@@ -136,21 +136,43 @@ function legacyLevel(
   id: string,
   mastery: Record<string, unknown>,
   learn: Record<string, unknown>,
-): 'none' | 'learning' | 'known' {
-  if (learn[id] === 'mastered' || mastery[id] === 'mastered') return 'known'
+): 'none' | 'learning' | 'daily1' {
+  if (learn[id] === 'mastered' || mastery[id] === 'mastered') return 'daily1'
   if (learn[id] === 'familiar' || mastery[id] === 'still_learning') return 'learning'
   return 'none'
+}
+
+function remapPreviewKnown(reviews: Record<string, CardProgress>, now: Date): Record<string, CardProgress> {
+  const next: Record<string, CardProgress> = {}
+  for (const [id, progress] of Object.entries(reviews)) {
+    if (progress.pinyin.tier === 'known') {
+      next[id] = {
+        pinyin: migratedReview('daily1', id, now),
+        characters: lockedCharacterReview(),
+      }
+    } else {
+      next[id] = progress
+    }
+  }
+  return next
 }
 
 export function migrateProgress(parsed: unknown, now: Date = new Date()): ProgressState {
   if (!isRecord(parsed)) return { ...defaultProgress }
 
   const options = parseOptions(parsed)
-  if (parsed.version === PROGRESS_VERSION || parsed.version === 2 || isRecord(parsed.reviews)) {
+  if (parsed.version === PROGRESS_VERSION) {
     return {
       version: PROGRESS_VERSION,
       ...options,
       reviews: parseReviews(parsed.reviews, now),
+    }
+  }
+  if (parsed.version === 2 || isRecord(parsed.reviews)) {
+    return {
+      version: PROGRESS_VERSION,
+      ...options,
+      reviews: remapPreviewKnown(parseReviews(parsed.reviews, now), now),
     }
   }
 
@@ -161,8 +183,14 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
 
   for (const id of ids) {
     const level = legacyLevel(id, mastery, learn)
-    if (level === 'known') reviews[id] = progressFromPinyin(migratedReview('known', id, now), now)
-    else if (level === 'learning') reviews[id] = progressFromPinyin(migratedReview('learning', id, now), now)
+    if (level === 'daily1') {
+      reviews[id] = {
+        pinyin: migratedReview('daily1', id, now),
+        characters: lockedCharacterReview(),
+      }
+    } else if (level === 'learning') {
+      reviews[id] = progressFromPinyin(migratedReview('learning', id, now), now)
+    }
   }
 
   return {

@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { addLocalDays, startOfLocalDay } from './srs'
 import { defaultProgress, migrateProgress } from './storage'
 
 describe('migrateProgress', () => {
   const now = new Date(2026, 7, 10, 12, 0, 0, 0)
+  const tomorrow = addLocalDays(now, 1).getTime()
+  const dayAfter = addLocalDays(now, 2).getTime()
+
+  function expectDaily1Soon(dueAt: number | undefined) {
+    expect(dueAt === tomorrow || dueAt === dayAfter).toBe(true)
+    expect(dueAt ?? 0).toBeGreaterThan(startOfLocalDay(now).getTime())
+  }
 
   it('keeps stars and settings from v1 progress', () => {
     const migrated = migrateProgress(
@@ -39,7 +47,22 @@ describe('migrateProgress', () => {
     expect(migrated.reviews.idle).toBeUndefined()
   })
 
-  it('moves v2 review state onto the pinyin track', () => {
+  it('maps previously mastered v1 cards to pinyin Daily 1 with characters locked', () => {
+    const migrated = migrateProgress(
+      {
+        mastery: { one: 'mastered', two: 'mastered' },
+        learn: { one: 'mastered', four: 'mastered' },
+      },
+      now,
+    )
+    for (const id of ['one', 'two', 'four']) {
+      expect(migrated.reviews[id]?.pinyin.tier).toBe('daily1')
+      expect(migrated.reviews[id]?.characters.tier).toBe('locked')
+      expectDaily1Soon(migrated.reviews[id]?.pinyin.dueAt)
+    }
+  })
+
+  it('maps previously migrated v2 Known cards to Daily 1 and leaves other v2 tiers unchanged', () => {
     const migrated = migrateProgress(
       {
         version: 2,
@@ -55,6 +78,18 @@ describe('migrateProgress', () => {
             reviewCount: 4,
             correctCount: 3,
             lapseCount: 1,
+            hadWrittenEnZh: true,
+          },
+          known: {
+            tier: 'known',
+            dueAt: 200,
+            lastReviewedAt: 50,
+            lastCountedOn: '2026-08-01',
+            lastPromotedOn: '2026-08-01',
+            lastDemotedOn: null,
+            reviewCount: 2,
+            correctCount: 2,
+            lapseCount: 0,
             hadWrittenEnZh: true,
           },
           strong: {
@@ -78,8 +113,57 @@ describe('migrateProgress', () => {
     expect(migrated.starred).toEqual(['keep-me'])
     expect(migrated.reviews['ni-hao']?.pinyin.tier).toBe('daily2')
     expect(migrated.reviews['ni-hao']?.characters.tier).toBe('locked')
+    expect(migrated.reviews.known?.pinyin.tier).toBe('daily1')
+    expect(migrated.reviews.known?.characters.tier).toBe('locked')
+    expectDaily1Soon(migrated.reviews.known?.pinyin.dueAt)
     expect(migrated.reviews.strong?.pinyin.tier).toBe('strong')
     expect(migrated.reviews.strong?.characters.tier).toBe('new')
     expect(migrated.flashcardOptions.audioEnabled).toBe(defaultProgress.flashcardOptions.audioEnabled)
+  })
+
+  it('does not remigrate already migrated v3 Known cards', () => {
+    const migrated = migrateProgress(
+      {
+        version: 3,
+        starred: [],
+        reviews: {
+          kept: {
+            pinyin: {
+              tier: 'known',
+              dueAt: 999,
+              lastReviewedAt: 50,
+              lastCountedOn: '2026-08-01',
+              lastPromotedOn: '2026-08-01',
+              lastDemotedOn: null,
+              reviewCount: 6,
+              correctCount: 6,
+              lapseCount: 0,
+              hadWrittenEnZh: true,
+              maintenanceStep: 0,
+            },
+            characters: {
+              tier: 'locked',
+              dueAt: 0,
+              unlockedAt: null,
+              lastReviewedAt: null,
+              lastCountedOn: null,
+              lastPromotedOn: null,
+              lastDemotedOn: null,
+              reviewCount: 0,
+              correctCount: 0,
+              lapseCount: 0,
+              maintenanceStep: 0,
+              lastExercise: null,
+            },
+          },
+        },
+        matchBestMs: null,
+        theme: 'dark',
+      },
+      now,
+    )
+    expect(migrated.reviews.kept?.pinyin.tier).toBe('known')
+    expect(migrated.reviews.kept?.pinyin.dueAt).toBe(999)
+    expect(migrated.reviews.kept?.characters.tier).toBe('locked')
   })
 })

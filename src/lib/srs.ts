@@ -658,12 +658,20 @@ export function spreadDueAt(id: string, now: Date, spanDays: number): number {
   return addLocalDays(now, offset).getTime()
 }
 
-export function migratedReview(kind: 'learning' | 'known', id: string, now: Date): CardReview {
-  const span = kind === 'known' ? 5 : 4
+export function migratedReview(kind: 'learning' | 'daily1', id: string, now: Date): CardReview {
+  if (kind === 'daily1') {
+    const offset = 1 + (hashCardId(id) % 2)
+    return {
+      ...emptyReview(),
+      tier: 'daily1',
+      dueAt: addLocalDays(now, offset).getTime(),
+      lastCountedOn: localDayKey(addLocalDays(now, -1)),
+    }
+  }
   return {
     ...emptyReview(),
-    tier: kind,
-    dueAt: spreadDueAt(id, now, span),
+    tier: 'learning',
+    dueAt: spreadDueAt(id, now, 4),
     lastCountedOn: localDayKey(addLocalDays(now, -1)),
   }
 }
