@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useProgress } from '../context/ProgressContext'
 import { filterCards, flashcards } from '../lib/cards'
+import { withoutSnoozed } from '../lib/snooze'
 import { hanziListClass } from '../lib/hanzi'
 import { formatTime, shuffle } from '../lib/shuffle'
 import type { DeckFilter, Flashcard } from '../types'
@@ -23,8 +24,11 @@ function buildTiles(cards: Flashcard[]): Tile[] {
 }
 
 export function MatchPage({ filter }: { filter: DeckFilter }) {
-  const { starred, matchBestMs, setMatchBest } = useProgress()
-  const cards = useMemo(() => filterCards(flashcards, filter, starred), [filter, starred])
+  const { starred, matchBestMs, setMatchBest, snoozedUntil } = useProgress()
+  const cards = useMemo(
+    () => withoutSnoozed(filterCards(flashcards, filter, starred), snoozedUntil),
+    [filter, starred, snoozedUntil],
+  )
   const [tiles, setTiles] = useState<Tile[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [matched, setMatched] = useState<string[]>([])

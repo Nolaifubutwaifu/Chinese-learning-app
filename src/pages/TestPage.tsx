@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { NotNowButton } from '../components/NotNowButton'
 import { StudyPrompt } from '../components/StudyPrompt'
 import { useProgress } from '../context/ProgressContext'
 import { choiceLabel, expectedAnswer, matchesWrittenAnswer, promptFor } from '../lib/answers'
 import { categoriesOf, filterCards, flashcards, normalizeDeckFilter, toggleTypeFilter } from '../lib/cards'
+import { withoutSnoozed } from '../lib/snooze'
 import { buildChoices } from '../lib/distractors'
 import { formatTime, shuffle } from '../lib/shuffle'
 import type { DeckFilter, Flashcard, HskFilter, StudyDirection } from '../types'
@@ -102,7 +104,7 @@ function buildTest(cards: Flashcard[], config: TestConfig): TestQuestion[] {
 }
 
 export function TestPage({ filter }: { filter: DeckFilter }) {
-  const { starred } = useProgress()
+  const { starred, snoozedUntil, snoozeCard } = useProgress()
   const [config, setConfig] = useState<TestConfig>({
     questionCount: Math.min(12, flashcards.length),
     trueFalse: true,
@@ -120,9 +122,30 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
   const [submitted, setSubmitted] = useState(false)
 
   const cards = useMemo(
-    () => filterCards(flashcards, config.filter, starred),
-    [config.filter, starred],
+    () => withoutSnoozed(filterCards(flashcards, config.filter, starred), snoozedUntil),
+    [config.filter, starred, snoozedUntil],
   )
+
+  const snoozeFromTest = (cardId: string) => {
+    snoozeCard(cardId)
+    setQuestions((prev) => {
+      if (!prev) return prev
+      return prev
+        .map((question) => {
+          if (question.type === 'matching' && question.pairs) {
+            return {
+              ...question,
+              pairs: question.pairs.filter((pair) => pair.card.id !== cardId),
+            }
+          }
+          return question
+        })
+        .filter((question) => {
+          if (question.type === 'matching') return (question.pairs?.length ?? 0) > 0
+          return question.card?.id !== cardId
+        })
+    })
+  }
   const typesSelected = config.trueFalse || config.multipleChoice || config.matching || config.written
 
   const start = () => {
@@ -355,6 +378,24 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
 
   const result = submitted ? grade() : null
 
+  if (questions.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <p>No cards left in this test.</p>
+        <button
+          type="button"
+          className="btn btn-primary mt-5"
+          onClick={() => {
+            setQuestions(null)
+            setSubmitted(false)
+          }}
+        >
+          Set up a new test
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="page-main mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
@@ -402,7 +443,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                       <p className="mt-3 text-lg font-semibold">= {question.shownAnswer}?</p>
                     }
                   />
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {['true', 'false'].map((value) => (
                       <button
                         key={value}
@@ -414,6 +455,9 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                         {value === 'true' ? 'True' : 'False'}
                       </button>
                     ))}
+                    {!submitted && question.card ? (
+                      <NotNowButton onClick={() => snoozeFromTest(question.card!.id)} />
+                    ) : null}
                   </div>
                 </>
               ) : null}
@@ -440,6 +484,9 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                         {choiceLabel(choice, config.direction)}
                       </button>
                     ))}
+                    {!submitted && question.card ? (
+                      <NotNowButton onClick={() => snoozeFromTest(question.card!.id)} />
+                    ) : null}
                   </div>
                 </>
               ) : null}
@@ -464,6 +511,11 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                     }
                     placeholder="Your answer"
                   />
+                  {!submitted && question.card ? (
+                    <div className="mt-3">
+                      <NotNowButton onClick={() => snoozeFromTest(question.card!.id)} />
+                    </div>
+                  ) : null}
                 </>
               ) : null}
               {question.type === 'matching' && question.pairs ? (
@@ -497,6 +549,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                           </option>
                         ))}
                       </select>
+                      {!submitted ? <NotNowButton onClick={() => snoozeFromTest(pair.card.id)} /> : null}
                     </div>
                   ))}
                 </div>

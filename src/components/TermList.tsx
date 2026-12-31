@@ -5,11 +5,12 @@ import type { Flashcard } from '../types'
 import { AudioButtons } from './AudioButtons'
 import { CharacterTierBadge, HskBadge, TierBadge, TypeBadge } from './Badges'
 import { StarIcon } from './Icons'
+import { NotNowButton } from './NotNowButton'
 
 const PAGE_SIZE = 40
 
 export function TermList({ cards }: { cards: Flashcard[] }) {
-  const { getReview, isStarred, toggleStar } = useProgress()
+  const { getReview, isStarred, toggleStar, snoozeCard } = useProgress()
   const [page, setPage] = useState(0)
   const pageCount = Math.max(1, Math.ceil(cards.length / PAGE_SIZE))
   const safePage = Math.min(page, pageCount - 1)
@@ -50,8 +51,9 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
             <p className="text-lg font-semibold">{card.english}</p>
             {card.notes ? <p className="muted mt-1 text-sm">{card.notes}</p> : null}
           </div>
-          <div className="flex items-center gap-2 md:justify-end">
+          <div className="flex flex-wrap items-center gap-2 md:justify-end">
             <AudioButtons cardId={card.id} hanzi={card.hanzi} />
+            <NotNowButton onClick={() => snoozeCard(card.id)} />
             <button
               type="button"
               className="btn btn-ghost"

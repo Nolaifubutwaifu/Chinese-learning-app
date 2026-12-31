@@ -2,9 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FlipCard } from '../components/FlipCard'
 import { CardsIcon, LearnIcon, MatchIcon, TestIcon } from '../components/Icons'
+import { NotNowButton } from '../components/NotNowButton'
+import { SnoozedList } from '../components/SnoozedList'
 import { TermList } from '../components/TermList'
 import { useProgress } from '../context/ProgressContext'
 import { SET_DESCRIPTION, SET_TITLE, filterCards, flashcards } from '../lib/cards'
+import { snoozedCards, withoutSnoozed } from '../lib/snooze'
 import {
   CHARACTER_TIERS,
   CHARACTER_TIER_LABELS,
@@ -24,11 +27,13 @@ const modes = [
 ]
 
 export function HomePage({ filter }: { filter: DeckFilter }) {
-  const { starred, flashcardOptions, getReview } = useProgress()
-  const cards = useMemo(() => filterCards(flashcards, filter, starred), [filter, starred])
+  const { starred, flashcardOptions, getReview, snoozedUntil, snoozeCard } = useProgress()
+  const filtered = useMemo(() => filterCards(flashcards, filter, starred), [filter, starred])
+  const [now] = useState(() => new Date())
+  const cards = useMemo(() => withoutSnoozed(filtered, snoozedUntil, now), [filtered, snoozedUntil, now])
+  const snoozed = useMemo(() => snoozedCards(filtered, snoozedUntil, now), [filtered, snoozedUntil, now])
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
-  const [now] = useState(() => new Date())
   const current = cards[Math.min(index, Math.max(cards.length - 1, 0))]
 
   useEffect(() => {
@@ -58,6 +63,7 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
             <p className="mt-1 text-3xl font-black">{dueToday.total} due today</p>
             <p className="muted mt-1 text-sm">
               {dueToday.pinyin} pinyin · {dueToday.characters} characters
+              {snoozed.length > 0 ? ` · ${snoozed.length} snoozed` : ''}
             </p>
           </div>
           <Link to="/learn" className="btn btn-primary no-underline">
@@ -113,7 +119,7 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
               audioEnabled={flashcardOptions.audioEnabled}
               onFlip={() => setFlipped((value) => !value)}
             />
-            <div className="mt-5 flex items-center justify-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -137,6 +143,12 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
               >
                 Next
               </button>
+              <NotNowButton
+                onClick={() => {
+                  snoozeCard(current.id)
+                  setFlipped(false)
+                }}
+              />
             </div>
           </>
         ) : (
@@ -151,6 +163,8 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
         </div>
         <TermList cards={cards} />
       </section>
+
+      <SnoozedList cards={snoozed} />
     </div>
   )
 }
