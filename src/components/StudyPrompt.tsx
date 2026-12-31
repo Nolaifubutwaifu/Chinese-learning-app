@@ -10,6 +10,7 @@ export function StudyPrompt({
   hanzi,
   showAudio = false,
   isHanzi = true,
+  notes,
   extra,
 }: {
   eyebrow?: ReactNode
@@ -19,6 +20,7 @@ export function StudyPrompt({
   hanzi?: string
   showAudio?: boolean
   isHanzi?: boolean
+  notes?: string
   extra?: ReactNode
 }) {
   const audioHanzi = hanzi ?? text
@@ -38,6 +40,7 @@ export function StudyPrompt({
         <p className="english-prompt">{text}</p>
       )}
       {pinyin ? <p className="pinyin prompt-pinyin">{pinyin}</p> : null}
+      {notes ? <p className="muted mt-3 max-w-md text-sm">{notes}</p> : null}
       {extra}
     </div>
   )

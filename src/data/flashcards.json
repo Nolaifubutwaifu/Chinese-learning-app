@@ -140,7 +140,7 @@
     "pinyin": "bù",
     "pinyinPlain": "bu",
     "english": "not / no",
-    "notes": "Pronounced bú before a fourth-tone syllable.",
+    "notes": "Pronounced bú before a fourth-tone syllable. 不: not, for present or future. Compare 没 / 没有 (did not, do not have).",
     "category": "Basics",
     "phraseId": "bu-keqi",
     "addedAt": "2026-12-25",
@@ -202,7 +202,7 @@
     "pinyin": "nǎlǐ",
     "pinyinPlain": "nali",
     "english": "where",
-    "notes": "Also written 哪儿 (nǎr) in northern speech.",
+    "notes": "Also written 哪儿 (nǎr) in northern speech. 哪里 nǎlǐ: where. Compare 哪儿. Not 那里 (there).",
     "category": "Travel",
     "phraseId": "qingwen-xishoujian",
     "addedAt": "2026-12-25",
@@ -266,7 +266,8 @@
     "category": "Food & Drink",
     "phraseId": "wo-yao-yi-bei-kafei",
     "addedAt": "2026-12-25",
-    "hskLevel": 1
+    "hskLevel": 1,
+    "notes": "要: want or need. Compare 想 (feel like), 需要 (need), 愿意 (willing)."
   },
   {
     "id": "yi",
@@ -335,7 +336,8 @@
     "pinyinPlain": "miantiao",
     "english": "noodles",
     "category": "Food & Drink",
-    "addedAt": "2026-12-25"
+    "addedAt": "2026-12-25",
+    "notes": "面条: noodles. Same as 面条儿."
   },
   {
     "id": "chaomian",
@@ -385,7 +387,8 @@
     "pinyinPlain": "bingqilin",
     "english": "ice cream",
     "category": "Food & Drink",
-    "addedAt": "2026-12-25"
+    "addedAt": "2026-12-25",
+    "notes": "冰淇淋: ice cream. Same as 冰激凌."
   },
   {
     "id": "shui",
@@ -573,7 +576,7 @@
     "hanzi": "羊肉",
     "pinyin": "yángròu",
     "pinyinPlain": "yangrou",
-    "english": "lamb",
+    "english": "mutton; lamb",
     "category": "Food & Drink",
     "addedAt": "2026-12-25"
   },
@@ -1027,7 +1030,7 @@
     "hanzi": "玉米卷",
     "pinyin": "yùmǐjuǎn",
     "pinyinPlain": "yumijuan",
-    "english": "taco",
+    "english": "corn wrap",
     "category": "Food & Drink",
     "addedAt": "2026-12-25"
   },
@@ -1037,7 +1040,7 @@
     "hanzi": "拉面",
     "pinyin": "lāmiàn",
     "pinyinPlain": "lamian",
-    "english": "ramen",
+    "english": "pulled noodles",
     "category": "Food & Drink",
     "addedAt": "2026-12-25"
   },
@@ -1057,7 +1060,7 @@
     "hanzi": "墨西哥卷",
     "pinyin": "mòxīgējuǎn",
     "pinyinPlain": "moxigejuan",
-    "english": "burrito",
+    "english": "burrito-style wrap",
     "category": "Food & Drink",
     "addedAt": "2026-12-25"
   },
@@ -1481,7 +1484,7 @@
     "pinyin": "qiánmiàn",
     "pinyinPlain": "qianmian",
     "english": "in front",
-    "notes": "面 marks a side or surface: the front side.",
+    "notes": "面 marks a side or surface: the front side. 前面: in front. Compare 前, 面前.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 2
@@ -1493,7 +1496,7 @@
     "pinyin": "hòumiàn",
     "pinyinPlain": "houmian",
     "english": "behind",
-    "notes": "Also used for “in the back.”",
+    "notes": "Also used for “in the back.” 后面: behind. Compare 后, 以后.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 2
@@ -1542,7 +1545,7 @@
     "pinyin": "wàimiàn",
     "pinyinPlain": "waimian",
     "english": "outside",
-    "notes": "The opposite of 里面.",
+    "notes": "The opposite of 里面. 外面: outside. Compare 外边, 外.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 2
@@ -1591,7 +1594,7 @@
     "pinyin": "zhèlǐ",
     "pinyinPlain": "zheli",
     "english": "here",
-    "notes": "Spoken Mandarin also uses 这儿 (zhèr).",
+    "notes": "Spoken Mandarin also uses 这儿 (zhèr). 这里: here. Compare 这儿, northern spoken form.",
     "category": "Getting Around & Locations",
     "phraseId": "qing-zai-zheli-ting-yixia",
     "addedAt": "2026-12-26",
@@ -1604,7 +1607,7 @@
     "pinyin": "nàlǐ",
     "pinyinPlain": "nali",
     "english": "there",
-    "notes": "Spoken Mandarin also uses 那儿 (nàr). Different from 哪里 (where).",
+    "notes": "Spoken Mandarin also uses 那儿 (nàr). Different from 哪里 (where). 那里 nàlǐ: there. Compare 那儿. Not 哪里 (where).",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 1
@@ -1616,7 +1619,7 @@
     "pinyin": "nǎr",
     "pinyinPlain": "nar",
     "english": "where (colloquial)",
-    "notes": "Northern spoken form of 哪里. The r is an erhua ending.",
+    "notes": "Northern spoken form of 哪里. The r is an erhua ending. 哪儿 nǎr: where. Northern spoken form of 哪里. Not 那儿.",
     "category": "Getting Around & Locations",
     "phraseId": "ditiezhan-zai-nar",
     "addedAt": "2026-12-26",
@@ -1786,7 +1789,7 @@
     "pinyinPlain": "ranhou",
     "english": "then",
     "notes": "Links two steps: first A, then B.",
-    "category": "Getting Around & Locations",
+    "category": "Basics",
     "phraseId": "yizhi-wangqian-zou-ranhou-youzhuan",
     "addedAt": "2026-12-26",
     "hskLevel": 3
@@ -1836,7 +1839,7 @@
     "pinyin": "dìtiězhàn",
     "pinyinPlain": "ditiezhan",
     "english": "subway station",
-    "notes": "站 means station or stop.",
+    "notes": "站 means station or stop. 地铁站: subway station. Compare 火车站, 车站.",
     "category": "Getting Around & Locations",
     "phraseId": "ditiezhan-zai-nar",
     "addedAt": "2026-12-26"
@@ -1860,7 +1863,7 @@
     "pinyin": "chūzūchē",
     "pinyinPlain": "chuzuche",
     "english": "taxi",
-    "notes": "Also called 的士 in some regions.",
+    "notes": "Also called 的士 in some regions. 出租车: taxi. Compare 汽车.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 1
@@ -1872,7 +1875,7 @@
     "pinyin": "huǒchē",
     "pinyinPlain": "huoche",
     "english": "train",
-    "notes": "Literally “fire vehicle,” from early steam trains.",
+    "notes": "Literally “fire vehicle,” from early steam trains. 火车: train. Compare 汽车, 车站.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 1
@@ -1884,7 +1887,7 @@
     "pinyin": "huǒchēzhàn",
     "pinyinPlain": "huochezhan",
     "english": "train station",
-    "notes": "Use this for conventional rail stations.",
+    "notes": "Use this for conventional rail stations. 火车站: train station. Compare 车站, 地铁站.",
     "category": "Getting Around & Locations",
     "phraseId": "qu-huochezhan-zenme-zou",
     "addedAt": "2026-12-26"
@@ -1933,7 +1936,7 @@
     "pinyin": "chēpiào",
     "pinyinPlain": "chepiao",
     "english": "ticket",
-    "notes": "Used for bus, train, and other vehicle tickets.",
+    "notes": "Used for bus, train, and other vehicle tickets. 车票: vehicle ticket. Compare 票, 机票, 门票.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26"
   },
@@ -1968,7 +1971,7 @@
     "pinyin": "zuò",
     "pinyinPlain": "zuo",
     "english": "take / ride transport",
-    "notes": "坐地铁 / 坐火车 / 坐出租车 = take the subway / train / taxi.",
+    "notes": "坐地铁 / 坐火车 / 坐出租车 = take the subway / train / taxi. 坐 zuò: sit, or take transport. Compare 做 (do or make).",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 1
@@ -2016,7 +2019,7 @@
     "pinyin": "jiǔdiàn",
     "pinyinPlain": "jiudian",
     "english": "hotel",
-    "notes": "Also used for some restaurants; 宾馆 is another common hotel word.",
+    "notes": "Also used for some restaurants; 宾馆 is another common hotel word. 酒店: hotel. Compare 饭店, 饭馆.",
     "category": "Getting Around & Locations",
     "phraseId": "jiudian-zai-yinhang-duimian",
     "addedAt": "2026-12-26",
@@ -2160,7 +2163,7 @@
     "pinyin": "xuéxiào",
     "pinyinPlain": "xuexiao",
     "english": "school",
-    "notes": "校 is xiào, not jiào.",
+    "notes": "校 is xiào, not jiào. 学校: school. Compare 学, 学生.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26",
     "hskLevel": 1
@@ -2184,7 +2187,7 @@
     "pinyin": "jiēdào",
     "pinyinPlain": "jiedao",
     "english": "street",
-    "notes": "Also used for a neighborhood street office.",
+    "notes": "Also used for a neighborhood street office. 街道: street or neighbourhood. Compare 街, 马路.",
     "category": "Getting Around & Locations",
     "addedAt": "2026-12-26"
   },
@@ -2284,9 +2287,10 @@
     "pinyin": "yíxià",
     "pinyinPlain": "yixia",
     "english": "a bit; a little; all at once; suddenly",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "一下: do the verb briefly. Compare 一点儿."
   },
   {
     "id": "yixie-b86b2e",
@@ -2294,10 +2298,11 @@
     "hanzi": "一些",
     "pinyin": "yìxiē",
     "pinyinPlain": "yixie",
-    "english": "some; a few; a little;  slightly ...er",
+    "english": "some; a few",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "一些: some. Compare 些, 有些, 有的."
   },
   {
     "id": "yiban-a8601c",
@@ -2308,7 +2313,8 @@
     "english": "half",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "一半: half of something. Compare 半."
   },
   {
     "id": "yidianr-b34e4c",
@@ -2319,7 +2325,8 @@
     "english": "a bit; a little bit; the least bit",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "一点儿: a little. Compare 有点儿 (a bit too), 一下, 点."
   },
   {
     "id": "qi-7db1ee",
@@ -2372,7 +2379,7 @@
     "pinyin": "shàngxué",
     "pinyinPlain": "shangxue",
     "english": "to go to school; to attend school",
-    "category": "Getting Around & Locations",
+    "category": "School & Work",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -2383,7 +2390,7 @@
     "pinyin": "shàngbān",
     "pinyinPlain": "shangban",
     "english": "to go to work; to be on duty",
-    "category": "Getting Around & Locations",
+    "category": "School & Work",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -2394,7 +2401,7 @@
     "pinyin": "shàngkè",
     "pinyinPlain": "shangke",
     "english": "to go to class; to attend class",
-    "category": "Getting Around & Locations",
+    "category": "School & Work",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -2427,7 +2434,7 @@
     "pinyin": "xiàbān",
     "pinyinPlain": "xiaban",
     "english": "to finish work; to get off work; next service",
-    "category": "Getting Around & Locations",
+    "category": "School & Work",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -2438,7 +2445,7 @@
     "pinyin": "xiàkè",
     "pinyinPlain": "xiake",
     "english": "to finish class; to get out of class",
-    "category": "Getting Around & Locations",
+    "category": "School & Work",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -2449,7 +2456,7 @@
     "pinyin": "xià yǔ",
     "pinyinPlain": "xia yu",
     "english": "to rain",
-    "category": "Getting Around & Locations",
+    "category": "Nature & Weather",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -2470,10 +2477,11 @@
     "hanzi": "东西",
     "pinyin": "dōngxi",
     "pinyinPlain": "dongxi",
-    "english": "east and west",
-    "category": "Getting Around & Locations",
+    "english": "thing; stuff",
+    "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "东西 dōngxi: thing. Not 东 + 西 (east and west)."
   },
   {
     "id": "liang-aaaf4c",
@@ -2484,7 +2492,8 @@
     "english": "two; both",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "两: two before a measure word. Compare 二 in counting."
   },
   {
     "id": "ge-f7b2a6",
@@ -2550,7 +2559,8 @@
     "english": "Chinese language",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "中文: Chinese language, often writing or the subject. Compare 汉语, 汉字."
   },
   {
     "id": "jiu-27a2b9",
@@ -2572,7 +2582,8 @@
     "english": "also",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "也: also. Compare 还."
   },
   {
     "id": "shu-fe0427",
@@ -2605,7 +2616,8 @@
     "english": "to buy; to purchase",
     "category": "Shopping & Money",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "买 mǎi: buy. Compare 卖 mài (sell)."
   },
   {
     "id": "le-a5933e",
@@ -2638,7 +2650,8 @@
     "english": "two; 2",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "二: two in counting and ordinals. Compare 两 before a measure word."
   },
   {
     "id": "wu-8f07f5",
@@ -2660,7 +2673,8 @@
     "english": "some; measure word for plural",
     "category": "Grammar words",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "些: some, after 这 / 那 / 哪. Compare 一些, 有些, 有的."
   },
   {
     "id": "ren-491277",
@@ -2715,7 +2729,8 @@
     "english": "he; him",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "他 tā: he. Compare 她 (she), 它 (it)."
   },
   {
     "id": "tamen-977b5d",
@@ -2726,7 +2741,8 @@
     "english": "they; them",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "他们: they, people. Compare 她们, 它们."
   },
   {
     "id": "men-91c76e",
@@ -2767,11 +2783,11 @@
     "hanzi": "会",
     "pinyin": "huì",
     "pinyinPlain": "hui",
-    "english": "can; to know how to; meeting",
+    "english": "can; to know how to",
     "category": "Verbs",
     "hskLevel": 1,
     "addedAt": "2026-12-31",
-    "notes": "Also: huì: can; to have the skill; to know how to; to be likely to; to be sure to"
+    "notes": "会 huì: know how to. HSK 3 also uses 会 as a noun: meeting. Compare 能 (able), 可以 (allowed)."
   },
   {
     "id": "zhu-80b84a",
@@ -2815,7 +2831,8 @@
     "english": "to make; to produce; to write; to compose",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "做 zuò: do or make. Compare 坐 (sit or take transport)."
   },
   {
     "id": "zuo-fan-da2ad6",
@@ -2837,7 +2854,8 @@
     "english": "son",
     "category": "People & Family",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "儿子: son. Compare 女儿, 孩子."
   },
   {
     "id": "yuan-622f3c",
@@ -2892,7 +2910,8 @@
     "english": "again; then",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "再 zài: again, usually later. Compare 又 (again already), 在 (at)."
   },
   {
     "id": "zaijian-82202b",
@@ -2944,10 +2963,11 @@
     "hanzi": "分",
     "pinyin": "fēn",
     "pinyinPlain": "fen",
-    "english": "to divide; to separate; to distribute; to allocate",
+    "english": "minute; point; to divide",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "分: minute or point. Compare 分钟."
   },
   {
     "id": "fenzhong-28bf22",
@@ -2958,7 +2978,8 @@
     "english": "minute",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "分钟: minute, as a measure word. Compare 分."
   },
   {
     "id": "dao-792bbe",
@@ -2980,7 +3001,8 @@
     "english": "front; forward",
     "category": "Getting Around & Locations",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "前: front, or before. Compare 前面, 以前, 面前."
   },
   {
     "id": "yisheng-552cae",
@@ -3035,7 +3057,8 @@
     "english": "half; semi-",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "半: half, as a number or prefix. Compare 一半."
   },
   {
     "id": "mai-df45a9",
@@ -3046,7 +3069,8 @@
     "english": "to sell; to betray",
     "category": "Shopping & Money",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "卖 mài: sell. Compare 买 mǎi (buy)."
   },
   {
     "id": "qu-033fd2",
@@ -3087,11 +3111,11 @@
     "hanzi": "只",
     "pinyin": "zhī",
     "pinyinPlain": "zhi",
-    "english": "measure word for birds and animals; only",
+    "english": "measure word for birds and animals",
     "category": "Grammar words",
     "hskLevel": 1,
     "addedAt": "2026-12-31",
-    "notes": "Also: zhǐ: only; merely; just"
+    "notes": "只 zhī: measure word for birds and animals. Also zhǐ: only."
   },
   {
     "id": "jiao-793f86",
@@ -3100,7 +3124,7 @@
     "pinyin": "jiào",
     "pinyinPlain": "jiao",
     "english": "to shout; to call",
-    "category": "Grammar words",
+    "category": "Verbs",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -3113,7 +3137,8 @@
     "english": "can; may",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "可以: allowed or OK to do. Compare 能 (able), 会 (know how)."
   },
   {
     "id": "hao-7f5716",
@@ -3121,7 +3146,7 @@
     "hanzi": "号",
     "pinyin": "hào",
     "pinyinPlain": "hao",
-    "english": "to wail; to howl",
+    "english": "number; date; size",
     "category": "Numbers & Time",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
@@ -3154,10 +3179,11 @@
     "hanzi": "后",
     "pinyin": "hòu",
     "pinyinPlain": "hou",
-    "english": "empress; queen",
+    "english": "back; behind; after",
     "category": "Getting Around & Locations",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "后: back, behind, after. Compare 后面, 以后, 后来."
   },
   {
     "id": "ma-8c49e4",
@@ -3190,7 +3216,8 @@
     "english": "to listen to; to hear; to heed; to obey",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "听: listen. Compare 听见 (hear)."
   },
   {
     "id": "tingjian-68c24e",
@@ -3201,7 +3228,8 @@
     "english": "to hear",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "听见: hear, the result of listening. Compare 听 (listen)."
   },
   {
     "id": "ne-dcf66d",
@@ -3223,7 +3251,8 @@
     "english": "and; with",
     "category": "Grammar words",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "和: and, with. Compare 跟, 对, 给."
   },
   {
     "id": "gege-b91fac",
@@ -3245,7 +3274,8 @@
     "english": "which",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "哪 nǎ: which. Compare 那 nà (that)."
   },
   {
     "id": "nage-865fb5",
@@ -3298,9 +3328,10 @@
     "pinyin": "wèi",
     "pinyinPlain": "wei",
     "english": "hello",
-    "category": "Grammar words",
+    "category": "Greetings",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "喂 wèi: hello on the phone. Compare 位 (measure word), 为 (for)."
   },
   {
     "id": "xihuan-28aa47",
@@ -3311,7 +3342,8 @@
     "english": "to like; to be fond of; to be happy; to be pleased",
     "category": "Feelings",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "喜欢: like. Compare 爱 (love), 爱好 (hobby), 喜爱."
   },
   {
     "id": "si-4f8874",
@@ -3344,7 +3376,8 @@
     "english": "country; nation; state; national",
     "category": "Places",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "国: country, often in compounds. Compare 国家."
   },
   {
     "id": "zai-686b70",
@@ -3355,7 +3388,8 @@
     "english": "at; in; on; to be at",
     "category": "Grammar words",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "在 zài: at, in, or an action in progress. Compare 再 (again)."
   },
   {
     "id": "kuai-e44b48",
@@ -3377,7 +3411,8 @@
     "english": "outside; in addition",
     "category": "Getting Around & Locations",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "外: outside. Compare 外边, 外面, 以外."
   },
   {
     "id": "waibian-10a6f6",
@@ -3388,7 +3423,8 @@
     "english": "outside; outer surface",
     "category": "Getting Around & Locations",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "外边: the outer side. Compare 外面, 外."
   },
   {
     "id": "duo-451b13",
@@ -3441,7 +3477,7 @@
     "pinyin": "dàjiā",
     "pinyinPlain": "dajia",
     "english": "everyone; influential family",
-    "category": "Home & Objects",
+    "category": "Basics",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -3473,10 +3509,11 @@
     "hanzi": "太",
     "pinyin": "tài",
     "pinyinPlain": "tai",
-    "english": "highest; greatest",
+    "english": "too; extremely",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "太: too, or extremely. Compare 很, 非常."
   },
   {
     "id": "nv-26bc84",
@@ -3498,7 +3535,8 @@
     "english": "daughter",
     "category": "People & Family",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "女儿: daughter. Compare 儿子, 孩子."
   },
   {
     "id": "nvshi-15c633",
@@ -3531,7 +3569,8 @@
     "english": "she; her",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "她 tā: she. Compare 他 (he), 它 (it)."
   },
   {
     "id": "tamen-159916",
@@ -3542,7 +3581,8 @@
     "english": "they; them (female)",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "她们: they, female. Compare 他们, 它们."
   },
   {
     "id": "haochi-0b566d",
@@ -3641,7 +3681,8 @@
     "english": "to learn; to study",
     "category": "School & Work",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "学: learn. Compare 学习 (study), 读书 (read or attend school)."
   },
   {
     "id": "xuexi-aa89dd",
@@ -3652,7 +3693,8 @@
     "english": "to learn; to study",
     "category": "School & Work",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "学习: study, more formal than 学. Compare 学, 读书."
   },
   {
     "id": "xuesheng-b76783",
@@ -3663,7 +3705,8 @@
     "english": "student; schoolchild",
     "category": "People & Family",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "学生: student. Compare 学, 学校."
   },
   {
     "id": "haizi-cc9c0b",
@@ -3674,7 +3717,8 @@
     "english": "child",
     "category": "People & Family",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "孩子: child. Compare 小孩儿, 小朋友, 儿子, 女儿."
   },
   {
     "id": "ta-196910",
@@ -3685,7 +3729,8 @@
     "english": "it",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "它 tā: it. Compare 他 (he), 她 (she)."
   },
   {
     "id": "tamen-ba1dbc",
@@ -3693,10 +3738,11 @@
     "hanzi": "它们",
     "pinyin": "tāmen",
     "pinyinPlain": "tamen",
-    "english": "they; them",
+    "english": "they; them (things)",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "它们: they, things or animals. Compare 他们, 她们."
   },
   {
     "id": "jia-7de817",
@@ -3707,7 +3753,8 @@
     "english": "home; family",
     "category": "Home & Objects",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "家: home or family. Compare 家人, 房子, 房间."
   },
   {
     "id": "jiaren-a12728",
@@ -3718,7 +3765,8 @@
     "english": "family member; servant",
     "category": "People & Family",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "家人: family member. Compare 家."
   },
   {
     "id": "dui-02b83e",
@@ -3729,7 +3777,8 @@
     "english": "correct; toward",
     "category": "Grammar words",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "对: toward, or correct. Compare 和, 跟, 给."
   },
   {
     "id": "duibuqi-0e5fd9",
@@ -3737,7 +3786,7 @@
     "hanzi": "对不起",
     "pinyin": "duìbuqǐ",
     "pinyinPlain": "duibuqi",
-    "english": "I'm sorry; excuse me; I beg your pardon; to let  down; to disappoint",
+    "english": "I'm sorry; excuse me",
     "category": "Greetings",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
@@ -3749,7 +3798,7 @@
     "pinyin": "xiǎo",
     "pinyinPlain": "xiao",
     "english": "small; tiny",
-    "category": "Grammar words",
+    "category": "Describing words",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -3784,7 +3833,8 @@
     "english": "hour",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "小时: hour. Compare 分钟, 时间."
   },
   {
     "id": "xiaopengyou-2cc274",
@@ -3795,7 +3845,8 @@
     "english": "child; kid",
     "category": "People & Family",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "小朋友: child, friendly address. Compare 孩子, 小孩儿."
   },
   {
     "id": "shao-fa495b",
@@ -3883,7 +3934,8 @@
     "english": "very",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "很: very. Compare 非常, 太, 真, 特别, 挺."
   },
   {
     "id": "mang-cc5c53",
@@ -3938,7 +3990,8 @@
     "english": "to want; to think",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "想: feel like, would like, or think. Compare 要 (want)."
   },
   {
     "id": "women-080594",
@@ -3960,7 +4013,8 @@
     "english": "room",
     "category": "Home & Objects",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "房间: room. Compare 屋子, 房子."
   },
   {
     "id": "shouji-9c01ad",
@@ -3969,7 +4023,7 @@
     "pinyin": "shǒujī",
     "pinyinPlain": "shouji",
     "english": "cell phone; mobile phone",
-    "category": "Body & Health",
+    "category": "Home & Objects",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
   },
@@ -4059,7 +4113,8 @@
     "english": "time; length of time",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "时候: a moment or time when. Compare 时间, 时."
   },
   {
     "id": "shijian-89b4aa",
@@ -4070,7 +4125,8 @@
     "english": "time; time",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "时间: time as a resource. Compare 时候, 小时."
   },
   {
     "id": "mingtian-b76ce2",
@@ -4114,7 +4170,8 @@
     "english": "Sunday",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "星期天: Sunday, more spoken. Same day as 星期日."
   },
   {
     "id": "xingqiri-d9636d",
@@ -4125,7 +4182,8 @@
     "english": "Sunday",
     "category": "Numbers & Time",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "星期日: Sunday, more written. Same day as 星期天."
   },
   {
     "id": "zuotian-59c4fc",
@@ -4147,7 +4205,8 @@
     "english": "to be; yes",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "是 shì: to be. Compare 事, 十, 时, 试."
   },
   {
     "id": "wan-7c0f7e",
@@ -4155,7 +4214,7 @@
     "hanzi": "晚",
     "pinyin": "wǎn",
     "pinyinPlain": "wan",
-    "english": "evening; night",
+    "english": "late",
     "category": "Describing words",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
@@ -4202,7 +4261,8 @@
     "english": "to have; there is",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "有 yǒu: have. Compare 又, 右, 游."
   },
   {
     "id": "youxie-b47151",
@@ -4213,7 +4273,8 @@
     "english": "some; somewhat; rather; a bit",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "有些: some, or somewhat. Compare 一些, 有的."
   },
   {
     "id": "youdianr-326051",
@@ -4222,9 +4283,10 @@
     "pinyin": "yǒudiǎnr",
     "pinyinPlain": "youdianr",
     "english": "slightly; a little",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "有点儿: a bit too, before an adjective. Compare 一点儿."
   },
   {
     "id": "youde-eea4b5",
@@ -4235,7 +4297,8 @@
     "english": "some; some",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "有的: some of a group. Compare 有些, 一些."
   },
   {
     "id": "pengyou-d490b5",
@@ -4334,7 +4397,8 @@
     "english": "Chinese character",
     "category": "School & Work",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "汉字: Chinese characters. Compare 中文, 汉语."
   },
   {
     "id": "hanyu-ae341b",
@@ -4345,7 +4409,8 @@
     "english": "Chinese language",
     "category": "School & Work",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "汉语: Chinese language, often spoken Mandarin. Compare 中文, 汉字."
   },
   {
     "id": "meishi-e47423",
@@ -4378,7 +4443,8 @@
     "english": "haven't; hasn't",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "没有: do not have, or did not. Compare 不 (not)."
   },
   {
     "id": "piaoliang-9c7fd1",
@@ -4397,11 +4463,11 @@
     "hanzi": "点",
     "pinyin": "diǎn",
     "pinyinPlain": "dian",
-    "english": "to touch briefly; to tap; to mark with a dot; to check off",
+    "english": "o'clock; a bit; point",
     "category": "Numbers & Time",
     "hskLevel": 1,
     "addedAt": "2026-12-31",
-    "notes": "Also: diǎn: to touch briefly; to tap; to mark with a dot; to check off"
+    "notes": "点: o'clock, a bit, a point. HSK 2 also uses 点 as a verb: to order. Compare 一点儿."
   },
   {
     "id": "re-1aff05",
@@ -4409,7 +4475,7 @@
     "hanzi": "热",
     "pinyin": "rè",
     "pinyinPlain": "re",
-    "english": "to warm up; to heat up",
+    "english": "hot",
     "category": "Describing words",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
@@ -4423,7 +4489,8 @@
     "english": "to love; to be fond of; to like; affection",
     "category": "Feelings",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "爱: love. Compare 喜欢, 喜爱."
   },
   {
     "id": "baba-c86d16",
@@ -4599,7 +4666,8 @@
     "english": "possessive or modifier particle",
     "category": "Grammar words",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "的: before a noun. Compare 地 (before a verb), 得 (after a verb)."
   },
   {
     "id": "kan-5f386e",
@@ -4607,10 +4675,11 @@
     "hanzi": "看",
     "pinyin": "kàn",
     "pinyinPlain": "kan",
-    "english": "to look after; to take care of; to guard; to watch over",
+    "english": "to look at; to watch; to read",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "看: look, watch, or read. Compare 看见 (see the result), 见 (see or meet)."
   },
   {
     "id": "kanbing-d89ae6",
@@ -4632,7 +4701,8 @@
     "english": "to see; to catch sight of",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "看见: see, the result of looking. Compare 看 (look), 见 (see or meet)."
   },
   {
     "id": "zhen-e756c6",
@@ -4643,7 +4713,8 @@
     "english": "really; truly",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "真: really. Compare 很, 非常."
   },
   {
     "id": "shui-c14905",
@@ -4673,10 +4744,11 @@
     "hanzi": "知道",
     "pinyin": "zhīdào",
     "pinyinPlain": "zhidao",
-    "english": "to know; to become aware of; also pr. [zhi1dao5]",
+    "english": "to know",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "知道: know a fact. Compare 认识 (know a person), 懂得 (understand)."
   },
   {
     "id": "chuan-a4021c",
@@ -4684,7 +4756,7 @@
     "hanzi": "穿",
     "pinyin": "chuān",
     "pinyinPlain": "chuan",
-    "english": "to bore through; to pierce; to perforate; to go through ; to cross",
+    "english": "to wear; to put on",
     "category": "Verbs",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
@@ -4709,7 +4781,8 @@
     "english": "to give; for",
     "category": "Grammar words",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "给: give, or for. Compare 和, 跟, 对."
   },
   {
     "id": "laoshi-494f23",
@@ -4731,7 +4804,8 @@
     "english": "can; to be able to",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "能: able to, possible in this situation. Compare 可以 (allowed), 会 (know how)."
   },
   {
     "id": "cai-7b4bb8",
@@ -4764,7 +4838,8 @@
     "english": "to see; to meet",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "见: see or meet. Compare 看 (look), 看见 (catch sight of)."
   },
   {
     "id": "juede-dad0d2",
@@ -4775,7 +4850,8 @@
     "english": "to think that ...; to feel that ...; to feel",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "觉得: feel or think. Compare 认为, 想."
   },
   {
     "id": "renshi-b79cb2",
@@ -4786,7 +4862,8 @@
     "english": "to know; to recognize",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "认识: know a person or character. Compare 知道 (know a fact), 认得 (recognize)."
   },
   {
     "id": "shuo-be3058",
@@ -4797,7 +4874,8 @@
     "english": "to speak; to talk; to say; to explain; to comment",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "说: say. Compare 说话 (talk), 讲 (explain)."
   },
   {
     "id": "shuohua-7a25e2",
@@ -4808,7 +4886,8 @@
     "english": "to speak; to say",
     "category": "Verbs",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "说话: speak or talk. Compare 说 (say), 讲 (explain)."
   },
   {
     "id": "qingwen-c0aaf7",
@@ -4841,7 +4920,8 @@
     "english": "to read a book; to study",
     "category": "School & Work",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "读书: read or attend school. Compare 学, 学习."
   },
   {
     "id": "ke-510db3",
@@ -4896,7 +4976,8 @@
     "english": "car; vehicle",
     "category": "Getting Around & Locations",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "车: vehicle. Compare 汽车, 火车, 出租车."
   },
   {
     "id": "bian-586e4f",
@@ -4915,11 +4996,11 @@
     "hanzi": "还",
     "pinyin": "hái",
     "pinyinPlain": "hai",
-    "english": "still; also; to return",
+    "english": "still; also",
     "category": "Basics",
     "hskLevel": 1,
     "addedAt": "2026-12-31",
-    "notes": "Also: huán: to pay back; to return"
+    "notes": "还 hái: still, also. Also huán: to return, to pay back. Compare 还是, 也."
   },
   {
     "id": "zhege-24e2ac",
@@ -4952,7 +5033,8 @@
     "english": "here",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "这儿: here. Northern spoken form of 这里."
   },
   {
     "id": "zhebian-25aa4a",
@@ -4974,7 +5056,8 @@
     "english": "that",
     "category": "Grammar words",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "那 nà: that. Compare 哪 nǎ (which)."
   },
   {
     "id": "nage-2161f1",
@@ -5007,7 +5090,8 @@
     "english": "there",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "那儿 nàr: there. Northern spoken form of 那里. Not 哪儿."
   },
   {
     "id": "nabian-788e33",
@@ -5037,7 +5121,7 @@
     "hanzi": "里",
     "pinyin": "lǐ",
     "pinyinPlain": "li",
-    "english": "lining; interior",
+    "english": "inside",
     "category": "Getting Around & Locations",
     "hskLevel": 1,
     "addedAt": "2026-12-31"
@@ -5095,7 +5179,8 @@
     "english": "very; really; unusual; extraordinary",
     "category": "Basics",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "非常: extremely. Compare 很, 太."
   },
   {
     "id": "miantiaor-60f87a",
@@ -5106,7 +5191,8 @@
     "english": "noodles",
     "category": "Food & Drink",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "面条儿: same as 面条. Northern spoken form."
   },
   {
     "id": "fan-cded74",
@@ -5128,7 +5214,8 @@
     "english": "restaurant; hotel",
     "category": "Food & Drink",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "饭店: restaurant or hotel. Compare 饭馆 (restaurant), 酒店 (hotel)."
   },
   {
     "id": "gaoxing-a9bd18",
@@ -5139,7 +5226,8 @@
     "english": "happy; glad; cheerful; to like ; to feel like",
     "category": "Feelings",
     "hskLevel": 1,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "高兴: glad, in the moment. Compare 快乐, 开心."
   },
   {
     "id": "yihuir-133c0e",
@@ -5159,7 +5247,7 @@
     "pinyin": "yìqǐ",
     "pinyinPlain": "yiqi",
     "english": "the same place; together; in company",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
   },
@@ -5247,7 +5335,7 @@
     "pinyin": "bù hǎoyìsi",
     "pinyinPlain": "bu haoyisi",
     "english": "to feel embarrassed; to find it embarrassing",
-    "category": "Basics",
+    "category": "Greetings",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
   },
@@ -5367,10 +5455,11 @@
     "hanzi": "位",
     "pinyin": "wèi",
     "pinyinPlain": "wei",
-    "english": "position; location",
+    "english": "measure word for people",
     "category": "Grammar words",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "位 wèi: measure word for people. Compare 喂, 为."
   },
   {
     "id": "zhunbei-cc3ce6",
@@ -5444,7 +5533,7 @@
     "hanzi": "别",
     "pinyin": "bié",
     "pinyinPlain": "bie",
-    "english": "to leave; to part; to differentiate; to distinguish",
+    "english": "don't",
     "category": "Basics",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -5510,7 +5599,7 @@
     "hanzi": "告诉",
     "pinyin": "gàosu",
     "pinyinPlain": "gaosu",
-    "english": "to press charges; to file a complaint",
+    "english": "to tell; to inform",
     "category": "Verbs",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -5521,7 +5610,7 @@
     "hanzi": "周",
     "pinyin": "zhōu",
     "pinyinPlain": "zhou",
-    "english": "to make a circuit; to circle",
+    "english": "week",
     "category": "Numbers & Time",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -5532,7 +5621,7 @@
     "hanzi": "啊",
     "pinyin": "a",
     "pinyinPlain": "a",
-    "english": "interjection of surprise; Ah!",
+    "english": "sentence particle",
     "category": "Grammar words",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -5576,11 +5665,11 @@
     "hanzi": "地",
     "pinyin": "de",
     "pinyinPlain": "de",
-    "english": "adverbial particle; earth, ground",
+    "english": "adverbial particle",
     "category": "Grammar words",
     "hskLevel": 2,
     "addedAt": "2026-12-31",
-    "notes": "Also: dì: earth; ground"
+    "notes": "地 de: before a verb. Also dì: earth, ground. Compare 的, 得."
   },
   {
     "id": "huai-e831b9",
@@ -5600,7 +5689,7 @@
     "pinyin": "wàiguó",
     "pinyinPlain": "waiguo",
     "english": "foreign country",
-    "category": "Getting Around & Locations",
+    "category": "Places",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
   },
@@ -5654,8 +5743,8 @@
     "hanzi": "妻子",
     "pinyin": "qīzi",
     "pinyinPlain": "qizi",
-    "english": "wife and children",
-    "category": "Basics",
+    "english": "wife",
+    "category": "People & Family",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
   },
@@ -5701,7 +5790,8 @@
     "english": "child",
     "category": "Basics",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "小孩儿: little child, northern form. Compare 孩子, 小朋友."
   },
   {
     "id": "xiaoshihou-e112a3",
@@ -5767,7 +5857,8 @@
     "english": "to help; to assist",
     "category": "Verbs",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "帮: help. Compare 帮忙, 帮助."
   },
   {
     "id": "bangmang-f8a003",
@@ -5778,7 +5869,8 @@
     "english": "to help; to lend a hand",
     "category": "Verbs",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "帮忙: help, often separable. Compare 帮, 帮助."
   },
   {
     "id": "chuang-a30d8f",
@@ -5830,11 +5922,11 @@
     "hanzi": "得",
     "pinyin": "de",
     "pinyinPlain": "de",
-    "english": "complement particle; to get; must",
+    "english": "complement particle",
     "category": "Grammar words",
     "hskLevel": 2,
     "addedAt": "2026-12-31",
-    "notes": "Also: dé: to obtain; to get; děi: to have to; must"
+    "notes": "得 de: after a verb, for degree or result. Also dé: to get; děi: must. Compare 的, 地."
   },
   {
     "id": "wang-178747",
@@ -5867,7 +5959,8 @@
     "english": "happy; joyful",
     "category": "Feelings",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "快乐: happy, as a state. Compare 高兴, 开心."
   },
   {
     "id": "kuaiyao-be0bfc",
@@ -5911,7 +6004,8 @@
     "english": "to understand; to comprehend",
     "category": "Verbs",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "懂: understand. Compare 了解, 懂得, 明白."
   },
   {
     "id": "suoyi-2bfd44",
@@ -5942,7 +6036,7 @@
     "pinyin": "shǒubiǎo",
     "pinyinPlain": "shoubiao",
     "english": "wristwatch",
-    "category": "Body & Health",
+    "category": "Home & Objects",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
   },
@@ -5952,7 +6046,7 @@
     "hanzi": "打",
     "pinyin": "dǎ",
     "pinyinPlain": "da",
-    "english": "dozen; Taiwan pr. [da3]",
+    "english": "to hit; to play; to make",
     "category": "Verbs",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6032,7 +6126,8 @@
     "english": "time; hour; period; season; o'clock; hour",
     "category": "Grammar words",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "时: o'clock or time. Compare 时候, 时间, 小时."
   },
   {
     "id": "qing-0d0504",
@@ -6098,7 +6193,8 @@
     "english": "plane ticket; airline ticket",
     "category": "Travel",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "机票: plane ticket. Compare 票, 车票, 门票."
   },
   {
     "id": "tiao-bce2ef",
@@ -6128,7 +6224,7 @@
     "hanzi": "次",
     "pinyin": "cì",
     "pinyinPlain": "ci",
-    "english": "next in sequence; second",
+    "english": "measure word for times; next",
     "category": "Grammar words",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6139,7 +6235,7 @@
     "hanzi": "正",
     "pinyin": "zhèng",
     "pinyinPlain": "zheng",
-    "english": "first month of the lunar year",
+    "english": "just; exactly; upright",
     "category": "Basics",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6219,7 +6315,8 @@
     "english": "to like; to be fond of; to take pleasure in; to be keen on; interest; ho",
     "category": "Feelings",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "爱好: hobby, or to be keen on. Compare 喜欢."
   },
   {
     "id": "yeye-bf795b",
@@ -6340,7 +6437,8 @@
     "english": "ticket; ballot",
     "category": "Travel",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "票: ticket in general. Compare 车票, 机票, 门票."
   },
   {
     "id": "zhan-bc07b7",
@@ -6348,11 +6446,11 @@
     "hanzi": "站",
     "pinyin": "zhàn",
     "pinyinPlain": "zhan",
-    "english": "to stand; to stop; to halt",
+    "english": "station; stop",
     "category": "Getting Around & Locations",
     "hskLevel": 2,
     "addedAt": "2026-12-31",
-    "notes": "Also: zhàn: to stand; to stop; to halt"
+    "notes": "HSK 2: station or stop. HSK 3 also uses 站 as to stand. 站: station. Compare 车站, 火车站, 地铁站."
   },
   {
     "id": "xiao-740d1f",
@@ -6404,7 +6502,7 @@
     "hanzi": "累",
     "pinyin": "lèi",
     "pinyinPlain": "lei",
-    "english": "to accumulate; to involve or implicate",
+    "english": "tired; weary",
     "category": "Body & Health",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6481,7 +6579,7 @@
     "hanzi": "考",
     "pinyin": "kǎo",
     "pinyinPlain": "kao",
-    "english": "to beat; to hit",
+    "english": "to test; to take an exam",
     "category": "Verbs",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6525,11 +6623,11 @@
     "hanzi": "花",
     "pinyin": "huā",
     "pinyinPlain": "hua",
-    "english": "flower; blossom",
+    "english": "flower; to spend",
     "category": "Nature & Weather",
     "hskLevel": 2,
     "addedAt": "2026-12-31",
-    "notes": "Also: huā: flower; blossom"
+    "notes": "花 huā: flower. Also to spend money or time."
   },
   {
     "id": "yao-55b7d0",
@@ -6537,7 +6635,7 @@
     "hanzi": "药",
     "pinyin": "yào",
     "pinyinPlain": "yao",
-    "english": "leaf of the iris",
+    "english": "medicine; drug",
     "category": "Body & Health",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6614,7 +6712,7 @@
     "hanzi": "起来",
     "pinyin": "qǐlái",
     "pinyinPlain": "qilai",
-    "english": "to stand up; to get up; also pr. [qi3lai2]",
+    "english": "to get up; to start",
     "category": "Verbs",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6636,7 +6734,7 @@
     "hanzi": "跑",
     "pinyin": "pǎo",
     "pinyinPlain": "pao",
-    "english": "to paw",
+    "english": "to run",
     "category": "Verbs",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -6658,10 +6756,11 @@
     "hanzi": "跟",
     "pinyin": "gēn",
     "pinyinPlain": "gen",
-    "english": "heel; to follow closely",
+    "english": "with; and; to follow",
     "category": "Grammar words",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "跟: with, and. Compare 和, 对, 给."
   },
   {
     "id": "lu-de80bd",
@@ -6727,7 +6826,8 @@
     "english": "rail station; bus stop",
     "category": "Getting Around & Locations",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "车站: station or stop. Compare 站, 火车站."
   },
   {
     "id": "guo-e19e21",
@@ -6735,11 +6835,11 @@
     "hanzi": "过",
     "pinyin": "guò",
     "pinyinPlain": "guo",
-    "english": "experienced-action particle; to pass",
+    "english": "to pass; to cross",
     "category": "Verbs",
     "hskLevel": 2,
     "addedAt": "2026-12-31",
-    "notes": "Also: guo: to cross; to go over"
+    "notes": "过 guò: to pass, to cross. 过 guo: experienced-action particle."
   },
   {
     "id": "guoqu-967bbd",
@@ -6792,10 +6892,11 @@
     "hanzi": "还是",
     "pinyin": "háishi",
     "pinyinPlain": "haishi",
-    "english": "still; had better",
+    "english": "or; still; had better",
     "category": "Grammar words",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "还是: or in a question; also still. Compare 或者, 还."
   },
   {
     "id": "zheme-369c11",
@@ -6902,11 +7003,11 @@
     "hanzi": "长",
     "pinyin": "cháng",
     "pinyinPlain": "chang",
-    "english": "long; length / chief; head",
+    "english": "long",
     "category": "Describing words",
     "hskLevel": 2,
     "addedAt": "2026-12-31",
-    "notes": "Also: zhǎng: chief; head"
+    "notes": "长 cháng: long. Also zhǎng: to grow; chief."
   },
   {
     "id": "men-57b3e1",
@@ -6926,7 +7027,7 @@
     "pinyin": "ménkǒu",
     "pinyinPlain": "menkou",
     "english": "doorway; gate",
-    "category": "Body & Health",
+    "category": "Home & Objects",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
   },
@@ -6939,7 +7040,8 @@
     "english": "ticket",
     "category": "Travel",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "门票: admission ticket. Compare 票, 车票, 机票."
   },
   {
     "id": "jian-01b221",
@@ -6947,7 +7049,7 @@
     "hanzi": "间",
     "pinyin": "jiān",
     "pinyinPlain": "jian",
-    "english": "between; among",
+    "english": "measure word for rooms; between",
     "category": "Grammar words",
     "hskLevel": 2,
     "addedAt": "2026-12-31"
@@ -7016,7 +7118,8 @@
     "english": "restaurant",
     "category": "Food & Drink",
     "hskLevel": 2,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "饭馆: restaurant. Compare 饭店, 酒店."
   },
   {
     "id": "gao-b096b3",
@@ -7080,7 +7183,7 @@
     "pinyin": "yígòng",
     "pinyinPlain": "yigong",
     "english": "in total; altogether",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7090,8 +7193,8 @@
     "hanzi": "一块儿",
     "pinyin": "yíkuàir",
     "pinyinPlain": "yikuair",
-    "english": "a piece; a chunk; aspect; area; dimension \")",
-    "category": "Numbers & Time",
+    "english": "together; in the same place",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7102,7 +7205,7 @@
     "pinyin": "yídìng",
     "pinyinPlain": "yiding",
     "english": "surely; certainly; definitely; fixed; settled",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7113,7 +7216,7 @@
     "pinyin": "yíyàng",
     "pinyinPlain": "yiyang",
     "english": "same; like",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7124,7 +7227,7 @@
     "pinyin": "yìbān",
     "pinyinPlain": "yiban",
     "english": "same; equal; ordinary; common; general",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7135,7 +7238,7 @@
     "pinyin": "yìbiān",
     "pinyinPlain": "yibian",
     "english": "one side; either side",
-    "category": "Numbers & Time",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7146,7 +7249,7 @@
     "pinyin": "shàngyī",
     "pinyinPlain": "shangyi",
     "english": "jacket; upper outer garment",
-    "category": "Getting Around & Locations",
+    "category": "Home & Objects",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7174,7 +7277,7 @@
   },
   {
     "id": "bu-tong-b3d980",
-    "type": "phrase",
+    "type": "word",
     "hanzi": "不同",
     "pinyin": "bù tóng",
     "pinyinPlain": "bu tong",
@@ -7310,10 +7413,11 @@
     "hanzi": "为",
     "pinyin": "wèi",
     "pinyinPlain": "wei",
-    "english": "as; to take sth as",
+    "english": "for; because of",
     "category": "Grammar words",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "为 wèi: for. Compare 喂, 位."
   },
   {
     "id": "weile-823c66",
@@ -7368,7 +7472,8 @@
     "english": "to understand; to know about; to learn about; to find out",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "了解: understand a situation or person. Compare 懂, 明白."
   },
   {
     "id": "yishang-496ede",
@@ -7377,7 +7482,7 @@
     "pinyin": "yǐshàng",
     "pinyinPlain": "yishang",
     "english": "that level or higher; that amount or more; the above-mentioned",
-    "category": "Getting Around & Locations",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7388,7 +7493,7 @@
     "pinyin": "yǐxià",
     "pinyinPlain": "yixia",
     "english": "that level or lower; that amount or less",
-    "category": "Getting Around & Locations",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7401,7 +7506,8 @@
     "english": "to think; to believe",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "以为: think, often wrongly. Compare 认为, 觉得, 想."
   },
   {
     "id": "yiqian-2642a9",
@@ -7410,9 +7516,10 @@
     "pinyin": "yǐqián",
     "pinyinPlain": "yiqian",
     "english": "before; formerly",
-    "category": "Getting Around & Locations",
+    "category": "Numbers & Time",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "以前: before, in time. Compare 前面 (in front)."
   },
   {
     "id": "yihou-ac5d03",
@@ -7421,9 +7528,10 @@
     "pinyin": "yǐhòu",
     "pinyinPlain": "yihou",
     "english": "after; later",
-    "category": "Getting Around & Locations",
+    "category": "Numbers & Time",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "以后: later, after. Compare 后来, 后面."
   },
   {
     "id": "yiwai-bff23d",
@@ -7434,7 +7542,8 @@
     "english": "apart from; other than",
     "category": "Getting Around & Locations",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "以外: apart from. Compare 外 (outside)."
   },
   {
     "id": "xiujia-e06361",
@@ -7742,7 +7851,8 @@
     "english": "ice cream",
     "category": "Basics",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "冰激凌: ice cream. Same as 冰淇淋."
   },
   {
     "id": "bingxiang-eb097d",
@@ -7806,7 +7916,7 @@
     "pinyin": "chūshēng",
     "pinyinPlain": "chusheng",
     "english": "to be born",
-    "category": "Getting Around & Locations",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7817,7 +7927,7 @@
     "pinyin": "chūyuàn",
     "pinyinPlain": "chuyuan",
     "english": "to leave hospital; to be discharged from hospital",
-    "category": "Getting Around & Locations",
+    "category": "Body & Health",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7828,7 +7938,7 @@
     "pinyin": "fēnkāi",
     "pinyinPlain": "fenkai",
     "english": "to separate; to part",
-    "category": "Numbers & Time",
+    "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -7838,7 +7948,7 @@
     "hanzi": "刚",
     "pinyin": "gāng",
     "pinyinPlain": "gang",
-    "english": "hard; firm; strong; exactly; precisely",
+    "english": "just; just now",
     "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -7949,7 +8059,7 @@
     "pinyin": "qiántiān",
     "pinyinPlain": "qiantian",
     "english": "the day before yesterday",
-    "category": "Getting Around & Locations",
+    "category": "Numbers & Time",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8113,7 +8223,7 @@
     "hanzi": "卡",
     "pinyin": "kǎ",
     "pinyinPlain": "ka",
-    "english": "to stop; to block",
+    "english": "card",
     "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -8160,7 +8270,8 @@
     "english": "again; both",
     "category": "Basics",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "又 yòu: again, often already happened. Compare 再 (again later)."
   },
   {
     "id": "shuang-4e01f8",
@@ -8248,7 +8359,8 @@
     "english": "to receive; to accept",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "受 shòu: receive or undergo. Compare 收 (receive or collect)."
   },
   {
     "id": "shoudao-d880da",
@@ -8257,9 +8369,10 @@
     "pinyin": "shòudào",
     "pinyinPlain": "shoudao",
     "english": "to receive ; to be ...ed",
-    "category": "Getting Around & Locations",
+    "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "受到: receive an effect. Compare 收到 (receive an object)."
   },
   {
     "id": "bian-d58a8d",
@@ -8340,7 +8453,7 @@
   },
   {
     "id": "zhi-neng-4d7196",
-    "type": "phrase",
+    "type": "word",
     "hanzi": "只能",
     "pinyin": "zhǐ néng",
     "pinyinPlain": "zhi neng",
@@ -8477,7 +8590,7 @@
     "pinyin": "hòutiān",
     "pinyinPlain": "houtian",
     "english": "the day after tomorrow; life after birth",
-    "category": "Getting Around & Locations",
+    "category": "Numbers & Time",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8499,9 +8612,10 @@
     "pinyin": "hòulái",
     "pinyinPlain": "houlai",
     "english": "afterwards; later; newly arrived",
-    "category": "Getting Around & Locations",
+    "category": "Numbers & Time",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "后来: afterwards, in a story. Compare 以后."
   },
   {
     "id": "xiang-6dbcce",
@@ -8553,7 +8667,7 @@
     "hanzi": "咱们",
     "pinyin": "zánmen",
     "pinyinPlain": "zanmen",
-    "english": "we or us  spoken to); I or me",
+    "english": "we (including the listener)",
     "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -8589,7 +8703,8 @@
     "english": "to like; to love",
     "category": "Feelings",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "喜爱: be fond of. Compare 喜欢, 爱."
   },
   {
     "id": "zui-173af9",
@@ -8620,7 +8735,7 @@
     "pinyin": "huídá",
     "pinyinPlain": "huida",
     "english": "to reply; to answer; reply; answer",
-    "category": "Getting Around & Locations",
+    "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8644,7 +8759,8 @@
     "english": "country; nation; state",
     "category": "Places",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "国家: country, the everyday noun. Compare 国."
   },
   {
     "id": "difang-afb1be",
@@ -8652,7 +8768,7 @@
     "hanzi": "地方",
     "pinyin": "dìfang",
     "pinyinPlain": "difang",
-    "english": "region; regional",
+    "english": "place; area",
     "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -8664,7 +8780,7 @@
     "pinyin": "dìdiǎn",
     "pinyinPlain": "didian",
     "english": "place; site",
-    "category": "Numbers & Time",
+    "category": "Places",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8699,7 +8815,8 @@
     "english": "sound; voice",
     "category": "Grammar words",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "声: sound, or a measure word for sounds. Compare 声音."
   },
   {
     "id": "shengyin-ab9ff8",
@@ -8710,7 +8827,8 @@
     "english": "sound; voice",
     "category": "Basics",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "声音: voice or sound. Compare 声."
   },
   {
     "id": "fuxi-09703f",
@@ -8741,7 +8859,7 @@
     "pinyin": "wàimài",
     "pinyinPlain": "waimai",
     "english": "to provide a takeout or home delivery meal; takeout",
-    "category": "Getting Around & Locations",
+    "category": "Food & Drink",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8752,7 +8870,7 @@
     "pinyin": "wàidì",
     "pinyinPlain": "waidi",
     "english": "parts of the country other than where one is",
-    "category": "Getting Around & Locations",
+    "category": "Places",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8763,7 +8881,7 @@
     "pinyin": "wàiyǔ",
     "pinyinPlain": "waiyu",
     "english": "foreign language",
-    "category": "Getting Around & Locations",
+    "category": "School & Work",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8928,7 +9046,7 @@
     "pinyin": "rúguǒ",
     "pinyinPlain": "ruguo",
     "english": "if; in case; in the event that",
-    "category": "Food & Drink",
+    "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -8949,7 +9067,7 @@
     "hanzi": "子",
     "pinyin": "zi",
     "pinyinPlain": "zi",
-    "english": "son; child",
+    "english": "noun suffix",
     "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -9103,7 +9221,7 @@
     "hanzi": "封",
     "pinyin": "fēng",
     "pinyinPlain": "feng",
-    "english": "to confer; to grant",
+    "english": "measure word for letters; to seal",
     "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -9161,7 +9279,8 @@
     "english": "house; room",
     "category": "Basics",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "屋子: room or house. Compare 房间, 房子."
   },
   {
     "id": "shan-0e248e",
@@ -9191,7 +9310,7 @@
     "hanzi": "差",
     "pinyin": "chà",
     "pinyinPlain": "cha",
-    "english": "difference; discrepancy; difference",
+    "english": "poor; lacking; wrong",
     "category": "Describing words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -9224,7 +9343,7 @@
     "hanzi": "带",
     "pinyin": "dài",
     "pinyinPlain": "dai",
-    "english": "band; belt",
+    "english": "to bring; to carry; belt",
     "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -9238,7 +9357,8 @@
     "english": "assistance; aid; to help; to assist",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "帮助: help, more formal. Compare 帮, 帮忙."
   },
   {
     "id": "chang-e25eac",
@@ -9264,7 +9384,7 @@
   },
   {
     "id": "chang-yong-50783d",
-    "type": "phrase",
+    "type": "word",
     "hanzi": "常用",
     "pinyin": "cháng yòng",
     "pinyinPlain": "chang yong",
@@ -9275,7 +9395,7 @@
   },
   {
     "id": "chang-jian-45dcfe",
-    "type": "phrase",
+    "type": "word",
     "hanzi": "常见",
     "pinyin": "cháng jiàn",
     "pinyinPlain": "chang jian",
@@ -9290,7 +9410,7 @@
     "hanzi": "干",
     "pinyin": "gàn",
     "pinyinPlain": "gan",
-    "english": "dry; dried food",
+    "english": "to do; to work",
     "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -9324,7 +9444,7 @@
     "pinyin": "niánjí",
     "pinyinPlain": "nianji",
     "english": "grade; year",
-    "category": "Numbers & Time",
+    "category": "School & Work",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -9335,7 +9455,7 @@
     "pinyin": "niánqīng",
     "pinyinPlain": "nianqing",
     "english": "young",
-    "category": "Numbers & Time",
+    "category": "Describing words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -9370,7 +9490,8 @@
     "english": "to feel happy; to rejoice",
     "category": "Describing words",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "开心: cheerful. Compare 高兴, 快乐."
   },
   {
     "id": "kaiji-aae28c",
@@ -9434,7 +9555,7 @@
     "pinyin": "défēn",
     "pinyinPlain": "defen",
     "english": "to score a point; score; rating; grade",
-    "category": "Numbers & Time",
+    "category": "School & Work",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -9445,7 +9566,7 @@
     "pinyin": "dédào",
     "pinyinPlain": "dedao",
     "english": "to get; to obtain; to receive",
-    "category": "Getting Around & Locations",
+    "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -9456,7 +9577,7 @@
     "pinyin": "xīnlǐ",
     "pinyinPlain": "xinli",
     "english": "chest; heart; mind",
-    "category": "Getting Around & Locations",
+    "category": "Feelings",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -9577,7 +9698,7 @@
     "pinyin": "gǎndào",
     "pinyinPlain": "gandao",
     "english": "to feel; to sense; to perceive",
-    "category": "Getting Around & Locations",
+    "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -9590,7 +9711,8 @@
     "english": "to wish; to want",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "愿意: willing. Compare 要 (want), 想 (feel like)."
   },
   {
     "id": "dongde-936cee",
@@ -9601,7 +9723,8 @@
     "english": "to understand; to know; to comprehend",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "懂得: understand. Compare 知道 (know), 懂 (understand)."
   },
   {
     "id": "chengji-89336a",
@@ -9620,10 +9743,11 @@
     "hanzi": "或",
     "pinyin": "huò",
     "pinyinPlain": "huo",
-    "english": "maybe; perhaps",
+    "english": "or",
     "category": "Grammar words",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "或: or. Compare 或者, 还是."
   },
   {
     "id": "huozhe-3fbe3e",
@@ -9634,7 +9758,8 @@
     "english": "or; possibly; maybe; perhaps",
     "category": "Grammar words",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "或者: or in a statement. Compare 还是, 或."
   },
   {
     "id": "fangzi-fdc419",
@@ -9645,7 +9770,8 @@
     "english": "house; building",
     "category": "Home & Objects",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "房子: house. Compare 家, 屋子, 房间."
   },
   {
     "id": "cai-b27790",
@@ -9653,7 +9779,7 @@
     "hanzi": "才",
     "pinyin": "cái",
     "pinyinPlain": "cai",
-    "english": "ability; talent; sb of a certain type",
+    "english": "only then; just now; only",
     "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -9752,10 +9878,11 @@
     "hanzi": "挺",
     "pinyin": "tǐng",
     "pinyinPlain": "ting",
-    "english": "straight; erect",
+    "english": "quite; very",
     "category": "Basics",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "挺: quite. Compare 很, 非常."
   },
   {
     "id": "huan-19c700",
@@ -9821,7 +9948,8 @@
     "english": "to receive; to accept",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "收 shōu: receive or collect. Compare 受, 收到."
   },
   {
     "id": "shoudao-e37d13",
@@ -9830,9 +9958,10 @@
     "pinyin": "shōudào",
     "pinyinPlain": "shoudao",
     "english": "to receive",
-    "category": "Getting Around & Locations",
+    "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "收到: receive an object. Compare 受到."
   },
   {
     "id": "fang-6967b5",
@@ -9884,7 +10013,7 @@
     "hanzi": "故事",
     "pinyin": "gùshi",
     "pinyinPlain": "gushi",
-    "english": "old practice",
+    "english": "story; tale",
     "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -9997,7 +10126,8 @@
     "english": "clear; obvious; unequivocal; sensible; reasonable",
     "category": "Describing words",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "明白: clear, or understand. Compare 清楚, 懂."
   },
   {
     "id": "chuntian-f867d6",
@@ -10038,7 +10168,7 @@
     "hanzi": "更",
     "pinyin": "gèng",
     "pinyinPlain": "geng",
-    "english": "to change or replace; to experience",
+    "english": "more; even more",
     "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -10050,7 +10180,7 @@
     "pinyin": "zuìhòu",
     "pinyinPlain": "zuihou",
     "english": "final; last; ultimate; finally; in the end",
-    "category": "Getting Around & Locations",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -10083,7 +10213,7 @@
     "pinyin": "yuèliang",
     "pinyinPlain": "yueliang",
     "english": "the moon",
-    "category": "Numbers & Time",
+    "category": "Nature & Weather",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -10313,7 +10443,7 @@
     "hanzi": "毛",
     "pinyin": "máo",
     "pinyinPlain": "mao",
-    "english": "hair; feather",
+    "english": "0.1 yuan; hair; feather",
     "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -10325,7 +10455,7 @@
     "pinyin": "shuǐpíng",
     "pinyinPlain": "shuiping",
     "english": "horizontal; level; a standard; a level",
-    "category": "Food & Drink",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -10338,7 +10468,8 @@
     "english": "car; automobile",
     "category": "Getting Around & Locations",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "汽车: car. Compare 车, 火车."
   },
   {
     "id": "shafa-e95b5c",
@@ -10415,7 +10546,8 @@
     "english": "clear; distinct",
     "category": "Describing words",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "清楚: clear. Compare 明白."
   },
   {
     "id": "ke-f01985",
@@ -10591,7 +10723,8 @@
     "english": "unusual; special; very; especially; particularly",
     "category": "Basics",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "特别: especially. Compare 很, 非常."
   },
   {
     "id": "huanjing-aa3833",
@@ -10743,7 +10876,7 @@
     "pinyin": "huàjiā",
     "pinyinPlain": "huajia",
     "english": "painter",
-    "category": "Home & Objects",
+    "category": "People & Family",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -10820,7 +10953,7 @@
     "pinyin": "zhídào",
     "pinyinPlain": "zhidao",
     "english": "until",
-    "category": "Getting Around & Locations",
+    "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -10962,7 +11095,7 @@
     "hanzi": "种",
     "pinyin": "zhǒng",
     "pinyinPlain": "zhong",
-    "english": "seed; species",
+    "english": "kind; type",
     "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -11260,7 +11393,7 @@
     "pinyin": "ěrjī",
     "pinyinPlain": "erji",
     "english": "headphones; earphones",
-    "category": "Body & Health",
+    "category": "Home & Objects",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -11282,7 +11415,7 @@
     "pinyin": "liáotiānr",
     "pinyinPlain": "liaotianr",
     "english": "to chat",
-    "category": "Nature & Weather",
+    "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -11314,7 +11447,7 @@
     "hanzi": "脏",
     "pinyin": "zāng",
     "pinyinPlain": "zang",
-    "english": "viscera; organ",
+    "english": "dirty",
     "category": "Describing words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -11482,7 +11615,8 @@
     "english": "to walk; to go; to travel; trip; journey; visit",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "行 xíng: to walk, or OK. In 银行, 行 is háng."
   },
   {
     "id": "xingli-d58521",
@@ -11504,7 +11638,8 @@
     "english": "street",
     "category": "Places",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "街: street. Compare 街道, 马路."
   },
   {
     "id": "biaoyan-161221",
@@ -11622,7 +11757,7 @@
     "hanzi": "角",
     "pinyin": "jiǎo",
     "pinyinPlain": "jiao",
-    "english": "angle; corner",
+    "english": "0.1 yuan; corner; angle",
     "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -11647,7 +11782,8 @@
     "english": "to believe; to think; to consider; to feel",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "认为: consider, hold an opinion. Compare 以为, 觉得."
   },
   {
     "id": "rende-4d2127",
@@ -11658,7 +11794,8 @@
     "english": "to recognize; to remember sth  on seeing it",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "认得: recognize. Compare 认识 (know), 知道 (know a fact)."
   },
   {
     "id": "renzhen-1c258d",
@@ -11691,7 +11828,8 @@
     "english": "to speak; to explain",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "讲: explain or give a talk. Compare 说 (say), 说话 (talk)."
   },
   {
     "id": "cidian-51bdb4",
@@ -11909,7 +12047,7 @@
     "pinyin": "chídào",
     "pinyinPlain": "chidao",
     "english": "to arrive late",
-    "category": "Getting Around & Locations",
+    "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -11942,7 +12080,7 @@
     "pinyin": "yùdào",
     "pinyinPlain": "yudao",
     "english": "to meet; to run into; to come across",
-    "category": "Getting Around & Locations",
+    "category": "Verbs",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -11963,7 +12101,7 @@
     "hanzi": "遍",
     "pinyin": "biàn",
     "pinyinPlain": "bian",
-    "english": "everywhere; all over",
+    "english": "once; a time",
     "category": "Grammar words",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
@@ -12153,7 +12291,8 @@
     "english": "to need; to want; to demand; to require; needs",
     "category": "Verbs",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "需要: need. Compare 要 (want)."
   },
   {
     "id": "mianqian-9dc2ae",
@@ -12164,7 +12303,8 @@
     "english": "in front of; facing",
     "category": "Getting Around & Locations",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "面前: in front of someone. Compare 前面."
   },
   {
     "id": "xie-010642",
@@ -12261,7 +12401,7 @@
     "pinyin": "mǎshàng",
     "pinyinPlain": "mashang",
     "english": "at once; right away",
-    "category": "Getting Around & Locations",
+    "category": "Basics",
     "hskLevel": 3,
     "addedAt": "2026-12-31"
   },
@@ -12274,7 +12414,8 @@
     "english": "street; road",
     "category": "Getting Around & Locations",
     "hskLevel": 3,
-    "addedAt": "2026-12-31"
+    "addedAt": "2026-12-31",
+    "notes": "马路: road. Compare 街, 街道."
   },
   {
     "id": "qi-c05847",
