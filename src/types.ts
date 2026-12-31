@@ -10,6 +10,12 @@ export type ReviewTier =
   | 'strong'
   | 'mastered'
 
+export type CharacterTier = 'locked' | 'new' | 'review2' | 'review3' | 'mastered'
+
+export type ReviewTrack = 'pinyin' | 'characters'
+
+export type CharacterExercise = 'recognition' | 'production'
+
 export type StudyDirection = 'zh-en' | 'en-zh'
 
 export type FrontFace = 'hanzi-pinyin' | 'hanzi' | 'english'
@@ -84,12 +90,33 @@ export interface CardReview {
   correctCount: number
   lapseCount: number
   hadWrittenEnZh: boolean
+  maintenanceStep: number
+}
+
+export interface CharacterReview {
+  tier: CharacterTier
+  dueAt: number
+  unlockedAt: number | null
+  lastReviewedAt: number | null
+  lastCountedOn: string | null
+  lastPromotedOn: string | null
+  lastDemotedOn: string | null
+  reviewCount: number
+  correctCount: number
+  lapseCount: number
+  maintenanceStep: number
+  lastExercise: CharacterExercise | null
+}
+
+export interface CardProgress {
+  pinyin: CardReview
+  characters: CharacterReview
 }
 
 export interface ProgressState {
-  version: 2
+  version: 3
   starred: string[]
-  reviews: Record<string, CardReview>
+  reviews: Record<string, CardProgress>
   matchBestMs: number | null
   theme: 'dark' | 'light'
   flashcardOptions: FlashcardOptions

@@ -1,5 +1,5 @@
-import { TIER_LABELS } from '../lib/srs'
-import type { CardType, HskLevel, ReviewTier } from '../types'
+import { CHARACTER_TIER_LABELS, TIER_LABELS } from '../lib/srs'
+import type { CardType, CharacterTier, HskLevel, ReviewTier } from '../types'
 
 export function TypeBadge({ type }: { type: CardType }) {
   return (
@@ -26,10 +26,18 @@ const TIER_COLORS: Record<ReviewTier, string> = {
   mastered: 'var(--know)',
 }
 
-export function TierBadge({ tier }: { tier: ReviewTier }) {
+export function TierBadge({ tier, prefix }: { tier: ReviewTier; prefix?: string }) {
   return (
     <span className="badge" style={{ background: 'var(--surface-2)', color: TIER_COLORS[tier] }}>
-      {TIER_LABELS[tier]}
+      {prefix ? `${prefix} · ${TIER_LABELS[tier]}` : TIER_LABELS[tier]}
+    </span>
+  )
+}
+
+export function CharacterTierBadge({ tier }: { tier: CharacterTier }) {
+  return (
+    <span className="badge" style={{ background: 'var(--surface-2)', color: 'var(--pinyin)' }}>
+      Characters · {CHARACTER_TIER_LABELS[tier]}
     </span>
   )
 }

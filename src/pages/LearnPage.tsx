@@ -7,6 +7,8 @@ import { useProgress } from '../context/ProgressContext'
 import {
   choiceLabel,
   expectedAnswer,
+  matchesCharacterRecognition,
+  matchesHanziOnly,
   matchesWrittenAnswer,
   promptFor,
   recallHint,
@@ -16,21 +18,36 @@ import { hanziPromptClass } from '../lib/hanzi'
 import { buildChoices } from '../lib/distractors'
 import { shuffle } from '../lib/shuffle'
 import {
-  applyReview,
+  applyCardProgress,
+  characterTierLabel,
+  isCharacterDue,
   isDue,
+  nextCharacterExercise,
   nextDueAt,
   selectLearnQueue,
   tierLabel,
 } from '../lib/srs'
-import type { DeckFilter, Flashcard, ReviewTier, StudyDirection } from '../types'
+import type {
+  CharacterExercise,
+  DeckFilter,
+  Flashcard,
+  ReviewTier,
+  ReviewTrack,
+  StudyDirection,
+} from '../types'
 
 const ROUND_SIZE = 7
 
 type QuestionKind = 'choice' | 'written'
 
+interface LearnItem {
+  card: Flashcard
+  track: ReviewTrack
+}
+
 interface Feedback {
   correct: boolean
-  card: Flashcard
+  item: LearnItem
   given: string
   hinted: boolean
 }
@@ -45,6 +62,10 @@ function formatDue(dueAt: number | null): string {
     hour: 'numeric',
     minute: '2-digit',
   })
+}
+
+function itemKey(item: LearnItem): string {
+  return `${item.card.id}:${item.track}`
 }
 
 export function LearnPage({ filter }: { filter: DeckFilter }) {
@@ -63,11 +84,12 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     return cards
   }, [filter, starred, learnOptions.starredOnly])
 
-  const [queue, setQueue] = useState<Flashcard[]>([])
-  const [roundCards, setRoundCards] = useState<Flashcard[]>([])
-  const [current, setCurrent] = useState<Flashcard | null>(null)
+  const [queue, setQueue] = useState<LearnItem[]>([])
+  const [roundCards, setRoundCards] = useState<LearnItem[]>([])
+  const [current, setCurrent] = useState<LearnItem | null>(null)
   const [kind, setKind] = useState<QuestionKind>('choice')
   const [questionDirection, setQuestionDirection] = useState<StudyDirection>('zh-en')
+  const [characterExercise, setCharacterExercise] = useState<CharacterExercise>('recognition')
   const [choices, setChoices] = useState<Flashcard[]>([])
   const [typed, setTyped] = useState('')
   const [hintOpen, setHintOpen] = useState(false)
@@ -82,51 +104,69 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const [scheduleEpoch, setScheduleEpoch] = useState(0)
 
   const writtenEnabled = learnOptions.written || !learnOptions.multipleChoice
-  const dueReviews = pool.filter((card) => {
-    const review = getReview(card.id)
-    return review.tier !== 'new' && isDue(review, new Date())
-  })
-  const newCount = pool.filter((card) => getReview(card.id).tier === 'new').length
-  const queuedCount = dueReviews.length + newCount
+  const now = new Date()
+  const pinyinDue = pool.filter((card) => {
+    const review = getReview(card.id).pinyin
+    return review.tier !== 'new' && isDue(review, now)
+  }).length
+  const characterDue = pool.filter((card) => isCharacterDue(getReview(card.id).characters, now)).length
+  const newCount = pool.filter((card) => getReview(card.id).pinyin.tier === 'new').length
+  const queuedCount = pinyinDue + characterDue + newCount
 
   const needsWrittenRecall = (tier: ReviewTier, cardId: string): boolean => {
     if (!writtenEnabled) return false
     if (tier === 'strong') return true
-    if (tier === 'daily3' && !getReview(cardId).hadWrittenEnZh) return true
+    if (tier === 'daily3' && !getReview(cardId).pinyin.hadWrittenEnZh) return true
     return false
   }
 
   const directionForCard = (card: Flashcard): StudyDirection => {
-    const review = getReview(card.id)
+    const review = getReview(card.id).pinyin
     if (needsWrittenRecall(review.tier, card.id)) return 'en-zh'
     if (learnOptions.direction === 'en-zh') return 'en-zh'
     return review.tier === 'new' ? 'zh-en' : 'en-zh'
   }
 
-  const present = (card: Flashcard | null, sourcePool: Flashcard[]) => {
-    setCurrent(card)
+  const present = (item: LearnItem | null, sourcePool: Flashcard[]) => {
+    setCurrent(item)
     setTyped('')
     setHintOpen(false)
     setFeedback(null)
-    if (!card) return
-    const review = getReview(card.id)
-    const direction = directionForCard(card)
+    if (!item) return
+
+    if (item.track === 'characters') {
+      const exercise = nextCharacterExercise(getReview(item.card.id).characters)
+      setCharacterExercise(exercise)
+      setKind('written')
+      setQuestionDirection(exercise === 'production' ? 'en-zh' : 'zh-en')
+      return
+    }
+
+    const review = getReview(item.card.id).pinyin
+    const direction = directionForCard(item.card)
     const choiceEnabled = learnOptions.multipleChoice || !learnOptions.written
-    const forceWritten = needsWrittenRecall(review.tier, card.id)
+    const forceWritten = needsWrittenRecall(review.tier, item.card.id)
     const useWritten = forceWritten || (writtenEnabled && (!choiceEnabled || review.tier !== 'new'))
     const nextKind: QuestionKind = useWritten ? 'written' : 'choice'
     setQuestionDirection(direction)
     setKind(nextKind)
     if (nextKind === 'choice') {
-      setChoices(buildChoices(card, sourcePool, direction))
+      setChoices(buildChoices(item.card, sourcePool, direction))
     }
   }
 
   const startRound = (cards: Flashcard[]) => {
     const queued = selectLearnQueue(cards, (id) => getReview(id), new Date())
-    const dueCards = queued.filter((card) => getReview(card.id).tier !== 'new')
-    const newCards = shuffle(queued.filter((card) => getReview(card.id).tier === 'new'))
-    const nextQueue = [...dueCards, ...newCards]
+    const dueItems = queued
+      .filter((item) => item.track === 'characters' || getReview(item.id).pinyin.tier !== 'new')
+      .map((item) => ({ card: cards.find((card) => card.id === item.id)!, track: item.track }))
+      .filter((item) => item.card)
+    const newItems = shuffle(
+      queued
+        .filter((item) => item.track === 'pinyin' && getReview(item.id).pinyin.tier === 'new')
+        .map((item) => ({ card: cards.find((card) => card.id === item.id)!, track: item.track })),
+    )
+    const nextQueue = [...dueItems, ...newItems]
     if (nextQueue.length === 0) {
       setComplete(true)
       setCheckpoint(false)
@@ -153,39 +193,43 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written, scheduleEpoch])
 
-  const finishOrAdvance = (card: Flashcard, feedbackState: Feedback, override = false) => {
-    const practiceOnly = retryIds.includes(card.id)
+  const finishOrAdvance = (item: LearnItem, feedbackState: Feedback, override = false) => {
+    const practiceOnly = retryIds.includes(itemKey(item))
     const hinted = override || feedbackState.hinted
     const correct = feedbackState.correct || override
-    const previous = getReview(card.id)
-    const writtenEnZh = kind === 'written' && questionDirection === 'en-zh'
+    const previous = getReview(item.card.id)
+    const writtenEnZh = item.track === 'pinyin' && kind === 'written' && questionDirection === 'en-zh'
     const input = {
       correct,
       hinted,
       writtenEnZh,
+      characterProduction: item.track === 'characters' && characterExercise === 'production',
       source: 'learn' as const,
       practiceOnly,
+      track: item.track,
     }
-    const now = new Date()
-    const nextReview = applyReview(previous, input, {
+    const reviewNow = new Date()
+    const nextProgress = applyCardProgress(previous, input, {
       writtenEnabled,
-      now,
+      now: reviewNow,
     })
-    applyCardReview(card.id, input, { writtenEnabled, now })
+    applyCardReview(item.card.id, input, { writtenEnabled, now: reviewNow })
     setRoundReviewed((value) => value + 1)
-    if (nextReview.tier !== previous.tier && nextReview.lastPromotedOn === nextReview.lastCountedOn) {
+    const previousTier = item.track === 'characters' ? previous.characters.tier : previous.pinyin.tier
+    const nextTier = item.track === 'characters' ? nextProgress.characters.tier : nextProgress.pinyin.tier
+    if (nextTier !== previousTier) {
       setRoundPromoted((value) => value + 1)
     }
 
     if (!correct) {
-      setRetryIds((prev) => (prev.includes(card.id) ? prev : [...prev, card.id]))
-      const rest = [...queue.filter((item) => item.id !== card.id), card]
+      setRetryIds((prev) => (prev.includes(itemKey(item)) ? prev : [...prev, itemKey(item)]))
+      const rest = [...queue.filter((entry) => itemKey(entry) !== itemKey(item)), item]
       setQueue(rest)
       present(rest[0] ?? null, pool)
       return
     }
 
-    const rest = queue.filter((item) => item.id !== card.id)
+    const rest = queue.filter((entry) => itemKey(entry) !== itemKey(item))
     setQueue(rest)
     if (rest.length === 0) {
       setCheckpoint(true)
@@ -197,10 +241,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
 
   const submitChoice = (choice: Flashcard) => {
     if (!current || feedback) return
-    const correct = choice.id === current.id
+    const correct = choice.id === current.card.id
     setFeedback({
       correct,
-      card: current,
+      item: current,
       given: choiceLabel(choice, questionDirection),
       hinted: false,
     })
@@ -208,13 +252,21 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
 
   const submitWritten = () => {
     if (!current || feedback) return
-    const correct = matchesWrittenAnswer(typed, current, questionDirection)
-    setFeedback({ correct, card: current, given: typed, hinted: hintOpen })
+    let correct = false
+    if (current.track === 'characters') {
+      correct =
+        characterExercise === 'production'
+          ? matchesHanziOnly(typed, current.card)
+          : matchesCharacterRecognition(typed, current.card)
+    } else {
+      correct = matchesWrittenAnswer(typed, current.card, questionDirection)
+    }
+    setFeedback({ correct, item: current, given: typed, hinted: hintOpen })
   }
 
   const continueAfterFeedback = (override = false) => {
     if (!feedback) return
-    finishOrAdvance(feedback.card, feedback, override)
+    finishOrAdvance(feedback.item, feedback, override)
   }
 
   useEffect(() => {
@@ -272,10 +324,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="text-3xl font-black">Round checkpoint</h1>
         <p className="mt-4 text-lg">
-          {roundReviewed} reviewed · {roundPromoted} promoted · {roundCards.length} cards this round
+          {roundReviewed} reviewed · {roundPromoted} promoted · {roundCards.length} items this round
         </p>
         <p className="muted mt-2">
-          Due cards come first. A card only moves up when you recall it on the day it is due.
+          Due pinyin and character reviews come first. A track only moves up when you recall it on the day it is due.
         </p>
         <button type="button" className="btn btn-primary mt-6" onClick={() => startRound(pool)}>
           Continue
@@ -283,6 +335,23 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       </div>
     )
   }
+
+  const currentCard = current?.card
+  const showingCharacter = current?.track === 'characters'
+  const promptText = currentCard
+    ? showingCharacter
+      ? characterExercise === 'production'
+        ? currentCard.english
+        : currentCard.hanzi
+      : promptFor(currentCard, questionDirection)
+    : ''
+  const expected = currentCard
+    ? showingCharacter
+      ? characterExercise === 'production'
+        ? currentCard.hanzi
+        : `${currentCard.english} · ${currentCard.pinyin}`
+      : expectedAnswer(currentCard, questionDirection)
+    : ''
 
   return (
     <div className="page-main mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
@@ -299,37 +368,37 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         <div className="mb-2 flex justify-between gap-3 text-sm">
           <span className="muted">Learn queue</span>
           <span className="tabular-nums">
-            {dueReviews.length} due · {newCount} new
+            {pinyinDue} pinyin due · {characterDue} character due · {newCount} new
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
           <div
             className="h-full bg-[#4255ff]"
             style={{
-              width: `${pool.length ? ((pool.length - queuedCount) / pool.length) * 100 : 0}%`,
+              width: `${pool.length ? ((pool.length * 2 - queuedCount) / (pool.length * 2)) * 100 : 0}%`,
             }}
           />
         </div>
       </div>
 
-      {current && sessionReady ? (
+      {current && currentCard && sessionReady ? (
         <section className="card-surface study-card rounded-[1.4rem]">
           <StudyPrompt
             eyebrow={
-              retryIds.includes(current.id)
-                ? `Retry · ${tierLabel(getReview(current.id).tier)}`
-                : kind === 'written' && questionDirection === 'en-zh'
-                  ? `Write in Mandarin · ${tierLabel(getReview(current.id).tier)}`
-                  : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · ${tierLabel(getReview(current.id).tier)}`
+              retryIds.includes(itemKey(current))
+                ? `Retry · ${showingCharacter ? 'Characters' : 'Pinyin'}`
+                : showingCharacter
+                  ? `${characterExercise === 'production' ? 'Type the characters' : 'Characters · no pinyin'} · ${characterTierLabel(getReview(currentCard.id).characters.tier)}`
+                  : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · Pinyin · ${tierLabel(getReview(currentCard.id).pinyin.tier)}`
             }
-            text={promptFor(current, questionDirection)}
-            pinyin={questionDirection === 'zh-en' ? current.pinyin : undefined}
-            cardId={current.id}
-            hanzi={current.hanzi}
-            showAudio={questionDirection === 'zh-en'}
-            isHanzi={questionDirection === 'zh-en'}
+            text={promptText}
+            pinyin={!showingCharacter && questionDirection === 'zh-en' ? currentCard.pinyin : undefined}
+            cardId={currentCard.id}
+            hanzi={currentCard.hanzi}
+            showAudio={!showingCharacter && questionDirection === 'zh-en'}
+            isHanzi={showingCharacter ? characterExercise !== 'production' : questionDirection === 'zh-en'}
             extra={
-              kind === 'written' && questionDirection === 'en-zh' && !feedback ? (
+              kind === 'written' && !showingCharacter && questionDirection === 'en-zh' && !feedback ? (
                 <div className="recall-hint">
                   <button
                     type="button"
@@ -338,7 +407,20 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                   >
                     {hintOpen ? 'Hide hint' : 'Need a hint?'}
                   </button>
-                  {hintOpen ? <p className="muted mt-2 text-sm">{recallHint(current)}</p> : null}
+                  {hintOpen ? <p className="muted mt-2 text-sm">{recallHint(currentCard)}</p> : null}
+                </div>
+              ) : showingCharacter && characterExercise === 'production' && !feedback ? (
+                <div className="recall-hint">
+                  <button
+                    type="button"
+                    className="hint-toggle"
+                    onClick={() => setHintOpen((value) => !value)}
+                  >
+                    {hintOpen ? 'Hide hint' : 'Need a hint?'}
+                  </button>
+                  {hintOpen ? (
+                    <p className="muted mt-2 text-sm">{currentCard.hanzi.length} character{currentCard.hanzi.length === 1 ? '' : 's'}</p>
+                  ) : null}
                 </div>
               ) : null
             }
@@ -348,7 +430,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
             <div className="mt-6 grid gap-3">
               {choices.map((choice, index) => {
                 const selected = feedback?.given === choiceLabel(choice, questionDirection)
-                const isCorrect = choice.id === current.id
+                const isCorrect = choice.id === currentCard.id
                 const className = feedback
                   ? isCorrect
                     ? 'choice correct'
@@ -374,7 +456,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                   type="button"
                   className="btn btn-ghost"
                   onClick={() =>
-                    setFeedback({ correct: false, card: current, given: "Don't know", hinted: false })
+                    setFeedback({ correct: false, item: current, given: "Don't know", hinted: false })
                   }
                 >
                   Don't know?
@@ -394,7 +476,13 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                 value={typed}
                 onChange={(event) => setTyped(event.target.value)}
                 placeholder={
-                  questionDirection === 'zh-en' ? 'Type the English meaning' : 'Type Hanzi or Pinyin'
+                  showingCharacter
+                    ? characterExercise === 'production'
+                      ? 'Type the Chinese characters'
+                      : 'Type the English meaning or pinyin'
+                    : questionDirection === 'zh-en'
+                      ? 'Type the English meaning'
+                      : 'Type Hanzi or Pinyin'
                 }
                 autoComplete="off"
                 autoCorrect="off"
@@ -412,7 +500,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                     type="button"
                     className="btn btn-ghost"
                     onClick={() =>
-                      setFeedback({ correct: false, card: current, given: "Don't know", hinted: false })
+                      setFeedback({ correct: false, item: current, given: "Don't know", hinted: false })
                     }
                   >
                     Don't know?
@@ -429,17 +517,17 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
               </p>
               {!feedback.correct ? (
                 <p className="mt-2">
-                  Answer: <strong>{expectedAnswer(feedback.card, questionDirection)}</strong>
+                  Answer: <strong>{expected}</strong>
                 </p>
               ) : null}
               <div className="feedback-reveal mt-3">
-                <p className={`hanzi hanzi-prompt ${hanziPromptClass(feedback.card.hanzi)}`}>
-                  {feedback.card.hanzi}
+                <p className={`hanzi hanzi-prompt ${hanziPromptClass(feedback.item.card.hanzi)}`}>
+                  {feedback.item.card.hanzi}
                 </p>
-                <p className="pinyin prompt-pinyin">{feedback.card.pinyin}</p>
+                <p className="pinyin prompt-pinyin">{feedback.item.card.pinyin}</p>
               </div>
               <div className="mt-3">
-                <AudioButtons cardId={feedback.card.id} hanzi={feedback.card.hanzi} />
+                <AudioButtons cardId={feedback.item.card.id} hanzi={feedback.item.card.hanzi} />
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" className="btn btn-primary" onClick={() => continueAfterFeedback()}>
@@ -463,8 +551,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       )}
 
       <p className="muted text-sm">
-        Overdue and due cards are served first, then new cards. Hinted answers and same-session retries
-        keep the current tier.
+        Due pinyin and character reviews are served first, then new cards. A miss only affects the track you just practiced.
       </p>
 
       {optionsOpen ? (

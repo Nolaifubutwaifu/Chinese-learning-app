@@ -7,10 +7,10 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { applyReview, emptyReview, type ReviewInput, type ReviewOptions } from '../lib/srs'
+import { applyCardProgress, emptyProgress, type ReviewInput, type ReviewOptions } from '../lib/srs'
 import { loadProgress, saveProgress } from '../lib/storage'
 import type {
-  CardReview,
+  CardProgress,
   FlashcardOptions,
   LearnOptions,
   ProgressState,
@@ -19,9 +19,9 @@ import type {
 interface ProgressContextValue extends ProgressState {
   toggleStar: (id: string) => void
   isStarred: (id: string) => boolean
-  getReview: (id: string) => CardReview
-  applyCardReview: (id: string, input: ReviewInput, options?: ReviewOptions) => CardReview
-  restoreReview: (id: string, previous: CardReview | undefined) => void
+  getReview: (id: string) => CardProgress
+  applyCardReview: (id: string, input: ReviewInput, options?: ReviewOptions) => CardProgress
+  restoreReview: (id: string, previous: CardProgress | undefined) => void
   resetReviews: () => void
   setMatchBest: (ms: number) => boolean
   setTheme: (theme: 'dark' | 'light') => void
@@ -52,14 +52,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const isStarred = useCallback((id: string) => state.starred.includes(id), [state.starred])
 
   const getReview = useCallback(
-    (id: string) => state.reviews[id] ?? emptyReview(),
+    (id: string) => state.reviews[id] ?? emptyProgress(),
     [state.reviews],
   )
 
   const applyCardReview = useCallback((id: string, input: ReviewInput, options?: ReviewOptions) => {
-    let nextReview = emptyReview()
+    let nextReview = emptyProgress()
     setState((prev) => {
-      nextReview = applyReview(prev.reviews[id], input, options)
+      nextReview = applyCardProgress(prev.reviews[id], input, options)
       return {
         ...prev,
         reviews: { ...prev.reviews, [id]: nextReview },
@@ -68,7 +68,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return nextReview
   }, [])
 
-  const restoreReview = useCallback((id: string, previous: CardReview | undefined) => {
+  const restoreReview = useCallback((id: string, previous: CardProgress | undefined) => {
     setState((prev) => {
       const reviews = { ...prev.reviews }
       if (previous) reviews[id] = previous

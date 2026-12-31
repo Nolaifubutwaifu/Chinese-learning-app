@@ -5,7 +5,15 @@ import { CardsIcon, LearnIcon, MatchIcon, TestIcon } from '../components/Icons'
 import { TermList } from '../components/TermList'
 import { useProgress } from '../context/ProgressContext'
 import { SET_DESCRIPTION, SET_TITLE, filterCards, flashcards } from '../lib/cards'
-import { REVIEW_TIERS, TIER_LABELS, countByTier, countDueToday } from '../lib/srs'
+import {
+  CHARACTER_TIERS,
+  CHARACTER_TIER_LABELS,
+  REVIEW_TIERS,
+  TIER_LABELS,
+  countByCharacterTier,
+  countByTier,
+  countDueToday,
+} from '../lib/srs'
 import type { DeckFilter } from '../types'
 
 const modes = [
@@ -29,6 +37,7 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
   }, [cards])
   const dueToday = countDueToday(cards, (id) => getReview(id), now)
   const tierCounts = countByTier(cards, (id) => getReview(id))
+  const characterCounts = countByCharacterTier(cards, (id) => getReview(id))
 
   return (
     <div className="page-main mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
@@ -46,17 +55,30 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="muted text-sm font-semibold uppercase tracking-[0.14em]">Review schedule</p>
-            <p className="mt-1 text-3xl font-black">{dueToday} due today</p>
+            <p className="mt-1 text-3xl font-black">{dueToday.total} due today</p>
+            <p className="muted mt-1 text-sm">
+              {dueToday.pinyin} pinyin · {dueToday.characters} characters
+            </p>
           </div>
           <Link to="/learn" className="btn btn-primary no-underline">
             Start Learn
           </Link>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+        <p className="muted mt-4 text-xs font-semibold uppercase tracking-[0.14em]">Pinyin track</p>
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
           {REVIEW_TIERS.map((tier) => (
             <div key={tier} className="rounded-xl bg-[var(--bg)] px-3 py-2">
               <p className="muted text-xs font-semibold">{TIER_LABELS[tier]}</p>
               <p className="text-lg font-black tabular-nums">{tierCounts[tier]}</p>
+            </div>
+          ))}
+        </div>
+        <p className="muted mt-4 text-xs font-semibold uppercase tracking-[0.14em]">Character track</p>
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {CHARACTER_TIERS.map((tier) => (
+            <div key={tier} className="rounded-xl bg-[var(--bg)] px-3 py-2">
+              <p className="muted text-xs font-semibold">{CHARACTER_TIER_LABELS[tier]}</p>
+              <p className="text-lg font-black tabular-nums">{characterCounts[tier]}</p>
             </div>
           ))}
         </div>

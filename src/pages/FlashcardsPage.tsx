@@ -8,12 +8,12 @@ import { useProgress } from '../context/ProgressContext'
 import { filterCards, flashcards } from '../lib/cards'
 import { playCardAudio } from '../lib/speech'
 import { shuffle } from '../lib/shuffle'
-import type { CardReview, DeckFilter, Flashcard, FrontFace } from '../types'
+import type { CardProgress, DeckFilter, Flashcard, FrontFace } from '../types'
 
 interface SortAction {
   id: string
   result: 'know' | 'still'
-  previous: CardReview | undefined
+  previous: CardProgress | undefined
 }
 
 export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
@@ -99,7 +99,12 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
   const sortCard = useCallback(
     (result: 'know' | 'still') => {
       if (!current || roundDone) return
-      const previous = reviews[current.id] ? { ...getReview(current.id) } : undefined
+      const previous = reviews[current.id]
+        ? {
+            pinyin: { ...getReview(current.id).pinyin },
+            characters: { ...getReview(current.id).characters },
+          }
+        : undefined
       setHistory((prev) => [...prev, { id: current.id, result, previous }])
       const nextKnow =
         result === 'know'
@@ -113,7 +118,7 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
       setStill(nextStill)
       applyCardReview(
         current.id,
-        { correct: result === 'know', source: 'flashcards' },
+        { correct: result === 'know', source: 'flashcards', track: 'pinyin' },
         { writtenEnabled: false, now: new Date() },
       )
       if (nextKnow.length + nextStill.length >= deck.length) {

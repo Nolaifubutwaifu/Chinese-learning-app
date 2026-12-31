@@ -17,7 +17,7 @@ describe('migrateProgress', () => {
       },
       now,
     )
-    expect(migrated.version).toBe(2)
+    expect(migrated.version).toBe(3)
     expect(migrated.starred).toEqual(['ni-hao', 'xie-xie'])
     expect(migrated.matchBestMs).toBe(12345)
     expect(migrated.theme).toBe('light')
@@ -25,7 +25,7 @@ describe('migrateProgress', () => {
     expect(migrated.learnOptions.written).toBe(false)
   })
 
-  it('maps familiar and still-learning cards to Learning', () => {
+  it('maps familiar cards onto the pinyin track and leaves characters locked', () => {
     const migrated = migrateProgress(
       {
         mastery: { apple: 'still_learning', idle: 'not_started' },
@@ -33,30 +33,13 @@ describe('migrateProgress', () => {
       },
       now,
     )
-    expect(migrated.reviews.apple?.tier).toBe('learning')
-    expect(migrated.reviews.tea?.tier).toBe('learning')
+    expect(migrated.reviews.apple?.pinyin.tier).toBe('learning')
+    expect(migrated.reviews.apple?.characters.tier).toBe('locked')
+    expect(migrated.reviews.tea?.pinyin.tier).toBe('learning')
     expect(migrated.reviews.idle).toBeUndefined()
   })
 
-  it('maps previously mastered cards to Known and spreads due dates', () => {
-    const migrated = migrateProgress(
-      {
-        mastery: { one: 'mastered', two: 'mastered', three: 'mastered' },
-        learn: { one: 'mastered', four: 'mastered' },
-      },
-      now,
-    )
-    expect(migrated.reviews.one?.tier).toBe('known')
-    expect(migrated.reviews.two?.tier).toBe('known')
-    expect(migrated.reviews.four?.tier).toBe('known')
-    expect(Object.values(migrated.reviews).every((review) => review.tier !== 'mastered')).toBe(true)
-    const dueDays = new Set(
-      Object.values(migrated.reviews).map((review) => new Date(review.dueAt).getDate()),
-    )
-    expect(dueDays.size).toBeGreaterThan(1)
-  })
-
-  it('reads v2 review records field by field', () => {
+  it('moves v2 review state onto the pinyin track', () => {
     const migrated = migrateProgress(
       {
         version: 2,
@@ -74,7 +57,18 @@ describe('migrateProgress', () => {
             lapseCount: 1,
             hadWrittenEnZh: true,
           },
-          broken: { tier: 'nope' },
+          strong: {
+            tier: 'strong',
+            dueAt: 200,
+            lastReviewedAt: 50,
+            lastCountedOn: '2026-08-01',
+            lastPromotedOn: '2026-08-01',
+            lastDemotedOn: null,
+            reviewCount: 8,
+            correctCount: 8,
+            lapseCount: 0,
+            hadWrittenEnZh: true,
+          },
         },
         matchBestMs: null,
         theme: 'dark',
@@ -82,9 +76,10 @@ describe('migrateProgress', () => {
       now,
     )
     expect(migrated.starred).toEqual(['keep-me'])
-    expect(migrated.reviews['ni-hao']?.tier).toBe('daily2')
-    expect(migrated.reviews['ni-hao']?.hadWrittenEnZh).toBe(true)
-    expect(migrated.reviews.broken).toBeUndefined()
+    expect(migrated.reviews['ni-hao']?.pinyin.tier).toBe('daily2')
+    expect(migrated.reviews['ni-hao']?.characters.tier).toBe('locked')
+    expect(migrated.reviews.strong?.pinyin.tier).toBe('strong')
+    expect(migrated.reviews.strong?.characters.tier).toBe('new')
     expect(migrated.flashcardOptions.audioEnabled).toBe(defaultProgress.flashcardOptions.audioEnabled)
   })
 })

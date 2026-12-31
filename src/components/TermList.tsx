@@ -3,7 +3,7 @@ import { useProgress } from '../context/ProgressContext'
 import { hanziListClass } from '../lib/hanzi'
 import type { Flashcard } from '../types'
 import { AudioButtons } from './AudioButtons'
-import { HskBadge, TierBadge, TypeBadge } from './Badges'
+import { CharacterTierBadge, HskBadge, TierBadge, TypeBadge } from './Badges'
 import { StarIcon } from './Icons'
 
 const PAGE_SIZE = 40
@@ -39,7 +39,8 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <TypeBadge type={card.type} />
               <HskBadge level={card.hskLevel} />
-              <TierBadge tier={getReview(card.id).tier} />
+              <TierBadge tier={getReview(card.id).pinyin.tier} prefix="Pinyin" />
+              <CharacterTierBadge tier={getReview(card.id).characters.tier} />
               <span className="muted text-xs">{card.category}</span>
             </div>
             <p className={`hanzi hanzi-list ${hanziListClass(card.hanzi)}`}>{card.hanzi}</p>

@@ -1,9 +1,24 @@
-import type { CardReview, FlashcardOptions, LearnOptions, ProgressState } from '../types'
-import { isReviewTier, migratedReview } from './srs'
+import type {
+  CardProgress,
+  CardReview,
+  CharacterReview,
+  FlashcardOptions,
+  LearnOptions,
+  ProgressState,
+} from '../types'
+import {
+  emptyReview,
+  isCharacterTier,
+  isReviewTier,
+  lockedCharacterReview,
+  migratedReview,
+  progressFromPinyin,
+} from './srs'
 
 export const STORAGE_KEY_V1 = 'mandarin-flashcards-progress-v1'
-export const STORAGE_KEY = 'mandarin-flashcards-progress-v2'
-export const PROGRESS_VERSION = 2 as const
+export const STORAGE_KEY_V2 = 'mandarin-flashcards-progress-v2'
+export const STORAGE_KEY = 'mandarin-flashcards-progress-v3'
+export const PROGRESS_VERSION = 3 as const
 
 export const defaultFlashcardOptions: FlashcardOptions = {
   frontFace: 'hanzi-pinyin',
@@ -53,14 +68,46 @@ function parseReview(value: unknown): CardReview | null {
     correctCount: typeof value.correctCount === 'number' ? value.correctCount : 0,
     lapseCount: typeof value.lapseCount === 'number' ? value.lapseCount : 0,
     hadWrittenEnZh: value.hadWrittenEnZh === true,
+    maintenanceStep: typeof value.maintenanceStep === 'number' ? value.maintenanceStep : 0,
   }
 }
 
-function parseReviews(value: unknown): Record<string, CardReview> {
+function parseCharacterReview(value: unknown): CharacterReview | null {
+  if (!isRecord(value) || !isCharacterTier(value.tier)) return null
+  return {
+    tier: value.tier,
+    dueAt: typeof value.dueAt === 'number' ? value.dueAt : 0,
+    unlockedAt: typeof value.unlockedAt === 'number' ? value.unlockedAt : null,
+    lastReviewedAt: typeof value.lastReviewedAt === 'number' ? value.lastReviewedAt : null,
+    lastCountedOn: typeof value.lastCountedOn === 'string' ? value.lastCountedOn : null,
+    lastPromotedOn: typeof value.lastPromotedOn === 'string' ? value.lastPromotedOn : null,
+    lastDemotedOn: typeof value.lastDemotedOn === 'string' ? value.lastDemotedOn : null,
+    reviewCount: typeof value.reviewCount === 'number' ? value.reviewCount : 0,
+    correctCount: typeof value.correctCount === 'number' ? value.correctCount : 0,
+    lapseCount: typeof value.lapseCount === 'number' ? value.lapseCount : 0,
+    maintenanceStep: typeof value.maintenanceStep === 'number' ? value.maintenanceStep : 0,
+    lastExercise: value.lastExercise === 'production' || value.lastExercise === 'recognition' ? value.lastExercise : null,
+  }
+}
+
+function parseCardProgress(value: unknown, now: Date): CardProgress | null {
+  if (!isRecord(value)) return null
+  if (isRecord(value.pinyin)) {
+    const pinyin = parseReview(value.pinyin)
+    if (!pinyin) return null
+    const characters = parseCharacterReview(value.characters) ?? progressFromPinyin(pinyin, now).characters
+    return { pinyin, characters }
+  }
+  const pinyin = parseReview(value)
+  if (!pinyin) return null
+  return progressFromPinyin(pinyin, now)
+}
+
+function parseReviews(value: unknown, now: Date): Record<string, CardProgress> {
   if (!isRecord(value)) return {}
-  const reviews: Record<string, CardReview> = {}
+  const reviews: Record<string, CardProgress> = {}
   for (const [id, entry] of Object.entries(value)) {
-    const parsed = parseReview(entry)
+    const parsed = parseCardProgress(entry, now)
     if (parsed) reviews[id] = parsed
   }
   return reviews
@@ -99,23 +146,23 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
   if (!isRecord(parsed)) return { ...defaultProgress }
 
   const options = parseOptions(parsed)
-  if (parsed.version === PROGRESS_VERSION || isRecord(parsed.reviews)) {
+  if (parsed.version === PROGRESS_VERSION || parsed.version === 2 || isRecord(parsed.reviews)) {
     return {
       version: PROGRESS_VERSION,
       ...options,
-      reviews: parseReviews(parsed.reviews),
+      reviews: parseReviews(parsed.reviews, now),
     }
   }
 
   const mastery = isRecord(parsed.mastery) ? parsed.mastery : {}
   const learn = isRecord(parsed.learn) ? parsed.learn : {}
   const ids = new Set([...Object.keys(mastery), ...Object.keys(learn)])
-  const reviews: Record<string, CardReview> = {}
+  const reviews: Record<string, CardProgress> = {}
 
   for (const id of ids) {
     const level = legacyLevel(id, mastery, learn)
-    if (level === 'known') reviews[id] = migratedReview('known', id, now)
-    else if (level === 'learning') reviews[id] = migratedReview('learning', id, now)
+    if (level === 'known') reviews[id] = progressFromPinyin(migratedReview('known', id, now), now)
+    else if (level === 'learning') reviews[id] = progressFromPinyin(migratedReview('learning', id, now), now)
   }
 
   return {
@@ -128,7 +175,12 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
 export function loadProgress(now: Date = new Date()): ProgressState {
   if (typeof window === 'undefined') return defaultProgress
   try {
-    const rawV2 = window.localStorage.getItem(STORAGE_KEY)
+    const rawV3 = window.localStorage.getItem(STORAGE_KEY)
+    if (rawV3) {
+      const parsed: unknown = JSON.parse(rawV3)
+      return migrateProgress(parsed, now)
+    }
+    const rawV2 = window.localStorage.getItem(STORAGE_KEY_V2)
     if (rawV2) {
       const parsed: unknown = JSON.parse(rawV2)
       return migrateProgress(parsed, now)
@@ -156,3 +208,5 @@ export function saveProgress(state: ProgressState): void {
     }),
   )
 }
+
+export { emptyReview, lockedCharacterReview }
