@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FlipCard } from '../components/FlipCard'
 import { CardsIcon, LearnIcon, MatchIcon, TestIcon } from '../components/Icons'
@@ -22,6 +22,11 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
   const [flipped, setFlipped] = useState(false)
   const [now] = useState(() => new Date())
   const current = cards[Math.min(index, Math.max(cards.length - 1, 0))]
+
+  useEffect(() => {
+    setIndex(0)
+    setFlipped(false)
+  }, [cards])
   const dueToday = countDueToday(cards, (id) => getReview(id), now)
   const tierCounts = countByTier(cards, (id) => getReview(id))
 

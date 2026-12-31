@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { StudyPrompt } from '../components/StudyPrompt'
 import { useProgress } from '../context/ProgressContext'
 import { choiceLabel, expectedAnswer, matchesWrittenAnswer, promptFor } from '../lib/answers'
-import { categoriesOf, filterCards, flashcards, normalizeDeckFilter } from '../lib/cards'
+import { categoriesOf, filterCards, flashcards, normalizeDeckFilter, toggleTypeFilter } from '../lib/cards'
 import { buildChoices } from '../lib/distractors'
 import { formatTime, shuffle } from '../lib/shuffle'
-import type { DeckFilter, Flashcard, StudyDirection, TypeFilter } from '../types'
+import type { DeckFilter, Flashcard, HskFilter, StudyDirection } from '../types'
 
 type QuestionType = 'truefalse' | 'choice' | 'matching' | 'written'
 
@@ -68,7 +68,8 @@ function buildTest(cards: Flashcard[], config: TestConfig): TestQuestion[] {
     if (!card) break
     if (type === 'truefalse') {
       const isTrue = Math.random() > 0.5
-      const other = shuffle(cards.filter((item) => item.id !== card.id))[0] ?? card
+      const others = cards.filter((item) => item.id !== card.id)
+      const other = others[Math.floor(Math.random() * others.length)] ?? card
       questions.push({
         id: `tf-${questions.length}`,
         type,
@@ -261,11 +262,12 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                 if (value.startsWith('category:')) {
                   setConfig((prev) => ({
                     ...prev,
-                    filter: {
-                      kind: 'category',
-                      category: value.slice('category:'.length),
-                      type: prev.filter.type,
-                    },
+                  filter: {
+                    kind: 'category',
+                    category: value.slice('category:'.length),
+                    type: prev.filter.type,
+                    hsk: prev.filter.hsk,
+                  },
                   }))
                   return
                 }
@@ -274,6 +276,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                   filter: {
                     kind: value === 'starred' ? 'starred' : 'all',
                     type: prev.filter.type,
+                    hsk: prev.filter.hsk,
                   },
                 }))
               }}
@@ -287,21 +290,49 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
               ))}
             </select>
           </label>
+          <div>
+            <p className="font-semibold">Type</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(
+                [
+                  ['words', 'Words'],
+                  ['phrases', 'Phrases'],
+                ] as const
+              ).map(([type, label]) => (
+                <button
+                  key={type}
+                  type="button"
+                  className={`chip ${config.filter.type === type ? 'active' : ''}`}
+                  onClick={() =>
+                    setConfig((prev) => ({
+                      ...prev,
+                      filter: { ...prev.filter, type: toggleTypeFilter(prev.filter.type, type) },
+                    }))
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="muted mt-2 text-sm">Leave both unselected to include words and phrases.</p>
+          </div>
           <label>
-            Type
+            HSK level
             <select
               className="mt-2"
-              value={config.filter.type}
+              value={config.filter.hsk}
               onChange={(event) =>
                 setConfig((prev) => ({
                   ...prev,
-                  filter: { ...prev.filter, type: event.target.value as TypeFilter },
+                  filter: { ...prev.filter, hsk: event.target.value as HskFilter },
                 }))
               }
             >
-              <option value="all">Words and phrases</option>
-              <option value="words">Words</option>
-              <option value="phrases">Phrases</option>
+              <option value="all">All levels</option>
+              <option value="1">HSK 1</option>
+              <option value="2">HSK 2</option>
+              <option value="3">HSK 3</option>
+              <option value="none">Non-HSK</option>
             </select>
           </label>
           {!typesSelected ? (

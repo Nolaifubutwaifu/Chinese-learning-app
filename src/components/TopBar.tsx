@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useProgress } from '../context/ProgressContext'
-import { categoriesOf } from '../lib/cards'
-import type { DeckFilter, TypeFilter } from '../types'
+import { categoriesOf, toggleTypeFilter } from '../lib/cards'
+import type { DeckFilter, HskFilter } from '../types'
 import { MoonIcon, SunIcon } from './Icons'
 
 export function TopBar({
@@ -13,8 +13,6 @@ export function TopBar({
 }) {
   const { theme, toggleTheme } = useProgress()
   const categories = categoriesOf()
-
-  const setType = (type: TypeFilter) => onFilterChange({ ...filter, type })
 
   return (
     <header className="topbar">
@@ -55,14 +53,13 @@ export function TopBar({
               key={kind}
               type="button"
               className={`chip ${filter.kind === kind ? 'active' : ''}`}
-              onClick={() => onFilterChange({ kind, type: filter.type })}
+              onClick={() => onFilterChange({ ...filter, kind, category: undefined })}
             >
               {label}
             </button>
           ))}
           {(
             [
-              ['all', 'Words + phrases'],
               ['words', 'Words'],
               ['phrases', 'Phrases'],
             ] as const
@@ -71,11 +68,23 @@ export function TopBar({
               key={type}
               type="button"
               className={`chip ${filter.type === type ? 'active' : ''}`}
-              onClick={() => setType(type)}
+              onClick={() => onFilterChange({ ...filter, type: toggleTypeFilter(filter.type, type) })}
             >
               {label}
             </button>
           ))}
+          <select
+            aria-label="Filter by HSK level"
+            value={filter.hsk}
+            onChange={(event) => onFilterChange({ ...filter, hsk: event.target.value as HskFilter })}
+            className="category-filter"
+          >
+            <option value="all">All levels</option>
+            <option value="1">HSK 1</option>
+            <option value="2">HSK 2</option>
+            <option value="3">HSK 3</option>
+            <option value="none">Non-HSK</option>
+          </select>
           <select
             aria-label="Filter by category"
             value={filter.kind === 'category' ? filter.category : ''}
@@ -83,8 +92,8 @@ export function TopBar({
               const category = event.target.value
               onFilterChange(
                 category
-                  ? { kind: 'category', category, type: filter.type }
-                  : { kind: 'all', type: filter.type },
+                  ? { ...filter, kind: 'category', category }
+                  : { ...filter, kind: 'all', category: undefined },
               )
             }}
             className="category-filter"

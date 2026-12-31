@@ -18,6 +18,10 @@ export type DeckFilterKind = 'all' | 'starred' | 'category'
 
 export type TypeFilter = 'all' | 'words' | 'phrases'
 
+export type HskFilter = 'all' | '1' | '2' | '3' | 'none'
+
+export type HskLevel = 1 | 2 | 3
+
 export type ReviewSource = 'learn' | 'flashcards'
 
 export interface Flashcard {
@@ -32,12 +36,14 @@ export interface Flashcard {
   phraseId?: string
   wordIds?: string[]
   addedAt: string
+  hskLevel?: HskLevel
 }
 
 export interface DeckFilter {
   kind: DeckFilterKind
   category?: string
   type: TypeFilter
+  hsk: HskFilter
 }
 
 export interface FlashcardOptions {
