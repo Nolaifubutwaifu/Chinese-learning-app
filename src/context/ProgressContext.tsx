@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { clampDailyNewLimit, normalizeDailyLearn, withIntroduced, withMissed } from '../lib/learnDay'
 import { isCardSnoozed, snoozeUntil } from '../lib/snooze'
 import { applyCardProgress, emptyProgress, type ReviewInput, type ReviewOptions } from '../lib/srs'
 import { loadProgress, saveProgress } from '../lib/storage'
@@ -27,6 +28,8 @@ interface ProgressContextValue extends ProgressState {
   snoozeCard: (id: string, now?: Date) => void
   unsnoozeCard: (id: string) => void
   isSnoozed: (id: string, now?: Date) => boolean
+  markIntroduced: (ids: string[], now?: Date) => void
+  markMissedToday: (id: string, now?: Date) => void
   setMatchBest: (ms: number) => boolean
   setTheme: (theme: 'dark' | 'light') => void
   toggleTheme: () => void
@@ -106,6 +109,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [state.snoozedUntil],
   )
 
+  const markIntroduced = useCallback((ids: string[], now: Date = new Date()) => {
+    if (ids.length === 0) return
+    setState((prev) => ({
+      ...prev,
+      dailyLearn: withIntroduced(normalizeDailyLearn(prev.dailyLearn, now), ids, now),
+    }))
+  }, [])
+
+  const markMissedToday = useCallback((id: string, now: Date = new Date()) => {
+    setState((prev) => ({
+      ...prev,
+      dailyLearn: withMissed(normalizeDailyLearn(prev.dailyLearn, now), id, now),
+    }))
+  }, [])
+
   const setMatchBest = useCallback((ms: number) => {
     let improved = false
     setState((prev) => {
@@ -136,7 +154,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const setLearnOptions = useCallback((options: Partial<LearnOptions>) => {
     setState((prev) => ({
       ...prev,
-      learnOptions: { ...prev.learnOptions, ...options },
+      learnOptions: {
+        ...prev.learnOptions,
+        ...options,
+        dailyNewLimit: clampDailyNewLimit(options.dailyNewLimit ?? prev.learnOptions.dailyNewLimit),
+      },
     }))
   }, [])
 
@@ -152,6 +174,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       snoozeCard,
       unsnoozeCard,
       isSnoozed,
+      markIntroduced,
+      markMissedToday,
       setMatchBest,
       setTheme,
       toggleTheme,
@@ -169,6 +193,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       snoozeCard,
       unsnoozeCard,
       isSnoozed,
+      markIntroduced,
+      markMissedToday,
       setMatchBest,
       setTheme,
       toggleTheme,

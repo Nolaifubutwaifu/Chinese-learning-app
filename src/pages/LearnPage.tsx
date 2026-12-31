@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AudioButtons } from '../components/AudioButtons'
 import { Modal, ToggleRow } from '../components/Modal'
@@ -18,15 +18,23 @@ import { filterCards, flashcards } from '../lib/cards'
 import { withoutSnoozed } from '../lib/snooze'
 import { hanziPromptClass } from '../lib/hanzi'
 import { buildChoices } from '../lib/distractors'
-import { shuffle } from '../lib/shuffle'
+import { countNewToday, normalizeDailyLearn } from '../lib/learnDay'
 import {
-  applyCardProgress,
+  batchGraduated,
+  cycleBatchQueue,
+  itemKey,
+  nextBatchStreak,
+  nextNewBatch,
+  pickPracticeItem,
+  selectDueItems,
+  selectPracticeItems,
+  type LearnItem,
+} from '../lib/learnSession'
+import {
   characterTierLabel,
   isCharacterDue,
   isDue,
   nextCharacterExercise,
-  nextDueAt,
-  selectLearnQueue,
   tierLabel,
 } from '../lib/srs'
 import type {
@@ -34,40 +42,17 @@ import type {
   DeckFilter,
   Flashcard,
   ReviewTier,
-  ReviewTrack,
   StudyDirection,
 } from '../types'
 
-const ROUND_SIZE = 7
-
 type QuestionKind = 'choice' | 'written'
-
-interface LearnItem {
-  card: Flashcard
-  track: ReviewTrack
-}
+type LearnPhase = 'due' | 'batch' | 'practice'
 
 interface Feedback {
   correct: boolean
   item: LearnItem
   given: string
   hinted: boolean
-}
-
-function formatDue(dueAt: number | null): string {
-  if (dueAt === null) return 'No upcoming reviews'
-  if (dueAt <= Date.now()) return 'Due now'
-  return new Date(dueAt).toLocaleString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
-function itemKey(item: LearnItem): string {
-  return `${item.card.id}:${item.track}`
 }
 
 export function LearnPage({ filter }: { filter: DeckFilter }) {
@@ -80,6 +65,9 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     resetReviews,
     snoozedUntil,
     snoozeCard,
+    dailyLearn,
+    markIntroduced,
+    markMissedToday,
   } = useProgress()
 
   const filteredPool = useMemo(() => {
@@ -93,8 +81,11 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     [filteredPool, snoozedUntil],
   )
 
+  const [phase, setPhase] = useState<LearnPhase>('due')
   const [queue, setQueue] = useState<LearnItem[]>([])
-  const [roundCards, setRoundCards] = useState<LearnItem[]>([])
+  const [batch, setBatch] = useState<Flashcard[]>([])
+  const [streaks, setStreaks] = useState<Record<string, number>>({})
+  const [reviewedInBatch, setReviewedInBatch] = useState<string[]>([])
   const [current, setCurrent] = useState<LearnItem | null>(null)
   const [kind, setKind] = useState<QuestionKind>('choice')
   const [questionDirection, setQuestionDirection] = useState<StudyDirection>('zh-en')
@@ -103,24 +94,30 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const [typed, setTyped] = useState('')
   const [hintOpen, setHintOpen] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
-  const [checkpoint, setCheckpoint] = useState(false)
-  const [complete, setComplete] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
-  const [roundPromoted, setRoundPromoted] = useState(0)
-  const [roundReviewed, setRoundReviewed] = useState(0)
   const [sessionReady, setSessionReady] = useState(false)
   const [retryIds, setRetryIds] = useState<string[]>([])
   const [scheduleEpoch, setScheduleEpoch] = useState(0)
+  const [graduatedIds, setGraduatedIds] = useState<string[]>([])
+  const [caughtUp, setCaughtUp] = useState(false)
+  const introducedRef = useRef<string[]>(normalizeDailyLearn(dailyLearn).introducedIds)
+  const introducedDayRef = useRef(normalizeDailyLearn(dailyLearn).day)
 
   const writtenEnabled = learnOptions.written || !learnOptions.multipleChoice
   const now = new Date()
+  const todayLearn = normalizeDailyLearn(dailyLearn, now)
+  if (introducedDayRef.current !== todayLearn.day) {
+    introducedDayRef.current = todayLearn.day
+    introducedRef.current = todayLearn.introducedIds
+  } else {
+    introducedRef.current = [...new Set([...introducedRef.current, ...todayLearn.introducedIds])]
+  }
+  const newToday = countNewToday(pool, introducedRef.current)
   const pinyinDue = pool.filter((card) => {
     const review = getReview(card.id).pinyin
     return review.tier !== 'new' && isDue(review, now)
   }).length
   const characterDue = pool.filter((card) => isCharacterDue(getReview(card.id).characters, now)).length
-  const newCount = pool.filter((card) => getReview(card.id).pinyin.tier === 'new').length
-  const queuedCount = pinyinDue + characterDue + newCount
 
   const needsWrittenRecall = (tier: ReviewTier, cardId: string): boolean => {
     if (!writtenEnabled) return false
@@ -164,49 +161,124 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     }
   }
 
-  const startRound = (cards: Flashcard[]) => {
-    const queued = selectLearnQueue(cards, (id) => getReview(id), new Date())
-    const dueItems = queued
-      .filter((item) => item.track === 'characters' || getReview(item.id).pinyin.tier !== 'new')
-      .map((item) => ({ card: cards.find((card) => card.id === item.id)!, track: item.track }))
-      .filter((item) => item.card)
-    const newItems = shuffle(
-      queued
-        .filter((item) => item.track === 'pinyin' && getReview(item.id).pinyin.tier === 'new')
-        .map((item) => ({ card: cards.find((card) => card.id === item.id)!, track: item.track })),
+  const startPractice = (cards: Flashcard[], previousId?: string) => {
+    const today = normalizeDailyLearn(dailyLearn, new Date())
+    const items = selectPracticeItems(cards, (id) => getReview(id), introducedRef.current, new Date())
+    const next = pickPracticeItem(items, (id) => getReview(id), today.missedIds, previousId)
+    setPhase('practice')
+    setBatch([])
+    setQueue([])
+    setCaughtUp(!next)
+    present(next, cards)
+  }
+
+  const startBatchOrPractice = (
+    cards: Flashcard[],
+    introducedIds = introducedRef.current,
+    doneIds = graduatedIds,
+  ) => {
+    const nextBatch = nextNewBatch(
+      cards.filter((card) => !doneIds.includes(card.id)),
+      (id) => getReview(id),
+      introducedIds,
+      learnOptions.dailyNewLimit,
     )
-    const nextQueue = [...dueItems, ...newItems]
-    if (nextQueue.length === 0) {
-      setComplete(true)
-      setCheckpoint(false)
-      setCurrent(null)
+    if (nextBatch.length === 0) {
+      startPractice(cards)
       return
     }
-    const next = nextQueue.slice(0, ROUND_SIZE)
-    setRoundCards(next)
-    setQueue(next)
-    setCheckpoint(false)
-    setComplete(false)
-    setRoundPromoted(0)
-    setRoundReviewed(0)
+    const freshIds = nextBatch
+      .filter((card) => !introducedIds.includes(card.id))
+      .map((card) => card.id)
+    introducedRef.current = [...new Set([...introducedRef.current, ...freshIds])]
+    markIntroduced(freshIds)
+    const nextQueue = cycleBatchQueue(nextBatch, {})
+    setPhase('batch')
+    setBatch(nextBatch)
+    setStreaks({})
+    setReviewedInBatch([])
+    setQueue(nextQueue)
+    setCaughtUp(false)
+    present(nextQueue[0] ?? null, cards)
+  }
+
+  const startSession = (cards: Flashcard[]) => {
+    const dueItems = selectDueItems(cards, (id) => getReview(id), new Date())
+    setRetryIds([])
     setFeedback(null)
     setTyped('')
-    present(next[0] ?? null, cards)
+    setGraduatedIds([])
+    if (dueItems.length > 0) {
+      setPhase('due')
+      setBatch([])
+      setQueue(dueItems)
+      setCaughtUp(false)
+      present(dueItems[0] ?? null, cards)
+      return
+    }
+    startBatchOrPractice(cards, introducedRef.current, [])
   }
 
   useEffect(() => {
     if (filteredPool.length === 0) return
-    startRound(withoutSnoozed(filteredPool, snoozedUntil))
+    startSession(withoutSnoozed(filteredPool, snoozedUntil))
     setSessionReady(true)
-    // Restart when filters or options change. Mid-round snoozes update the queue locally.
+    // Restart when filters or options change. Mid-session snoozes update the queue locally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredPool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written, scheduleEpoch])
 
+  const advanceDue = (item: LearnItem, correct: boolean) => {
+    if (!correct) {
+      setRetryIds((prev) => (prev.includes(itemKey(item)) ? prev : [...prev, itemKey(item)]))
+      const rest = [...queue.filter((entry) => itemKey(entry) !== itemKey(item)), item]
+      setQueue(rest)
+      present(rest[0] ?? null, pool)
+      return
+    }
+    const rest = queue.filter((entry) => itemKey(entry) !== itemKey(item))
+    setQueue(rest)
+    if (rest.length === 0) {
+      startBatchOrPractice(pool)
+      return
+    }
+    present(rest[0] ?? null, pool)
+  }
+
+  const advanceBatch = (item: LearnItem, correct: boolean) => {
+    const nextStreaks = {
+      ...streaks,
+      [item.card.id]: nextBatchStreak(streaks[item.card.id] ?? 0, correct),
+    }
+    setStreaks(nextStreaks)
+    if (batchGraduated(batch.map((card) => card.id), nextStreaks)) {
+      const done = [...graduatedIds, ...batch.map((card) => card.id)]
+      setGraduatedIds(done)
+      startBatchOrPractice(
+        pool,
+        [...new Set([...introducedRef.current, ...batch.map((card) => card.id)])],
+        done,
+      )
+      return
+    }
+    const nextQueue = cycleBatchQueue(batch, nextStreaks, item.card.id)
+    setQueue(nextQueue)
+    present(nextQueue[0] ?? null, pool)
+  }
+
   const finishOrAdvance = (item: LearnItem, feedbackState: Feedback, override = false) => {
-    const practiceOnly = retryIds.includes(itemKey(item))
     const hinted = override || feedbackState.hinted
     const correct = feedbackState.correct || override
-    const previous = getReview(item.card.id)
+    if (!correct) markMissedToday(item.card.id)
+
+    if (phase === 'practice') {
+      startPractice(pool, item.card.id)
+      return
+    }
+
+    const practiceOnly =
+      phase === 'batch'
+        ? reviewedInBatch.includes(item.card.id)
+        : retryIds.includes(itemKey(item))
     const writtenEnZh = item.track === 'pinyin' && kind === 'written' && questionDirection === 'en-zh'
     const input = {
       correct,
@@ -218,34 +290,16 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       track: item.track,
     }
     const reviewNow = new Date()
-    const nextProgress = applyCardProgress(previous, input, {
-      writtenEnabled,
-      now: reviewNow,
-    })
     applyCardReview(item.card.id, input, { writtenEnabled, now: reviewNow })
-    setRoundReviewed((value) => value + 1)
-    const previousTier = item.track === 'characters' ? previous.characters.tier : previous.pinyin.tier
-    const nextTier = item.track === 'characters' ? nextProgress.characters.tier : nextProgress.pinyin.tier
-    if (nextTier !== previousTier) {
-      setRoundPromoted((value) => value + 1)
+    if (phase === 'batch' && !reviewedInBatch.includes(item.card.id)) {
+      setReviewedInBatch((prev) => [...prev, item.card.id])
     }
 
-    if (!correct) {
-      setRetryIds((prev) => (prev.includes(itemKey(item)) ? prev : [...prev, itemKey(item)]))
-      const rest = [...queue.filter((entry) => itemKey(entry) !== itemKey(item)), item]
-      setQueue(rest)
-      present(rest[0] ?? null, pool)
+    if (phase === 'batch') {
+      advanceBatch(item, correct)
       return
     }
-
-    const rest = queue.filter((entry) => itemKey(entry) !== itemKey(item))
-    setQueue(rest)
-    if (rest.length === 0) {
-      setCheckpoint(true)
-      setCurrent(null)
-      return
-    }
-    present(rest[0] ?? null, pool)
+    advanceDue(item, correct)
   }
 
   const submitChoice = (choice: Flashcard) => {
@@ -281,23 +335,39 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const snoozeCurrent = () => {
     if (!current) return
     snoozeCard(current.card.id)
-    const rest = queue.filter((entry) => entry.card.id !== current.card.id)
-    setQueue(rest)
+    const nextPool = pool.filter((card) => card.id !== current.card.id)
     setRetryIds((prev) => prev.filter((id) => !id.startsWith(`${current.card.id}:`)))
     setFeedback(null)
     setTyped('')
     setHintOpen(false)
-    if (rest.length === 0) {
-      setCheckpoint(true)
-      setCurrent(null)
+    if (phase === 'practice') {
+      startPractice(nextPool, current.card.id)
       return
     }
-    present(rest[0] ?? null, pool.filter((card) => card.id !== current.card.id))
+    if (phase === 'batch') {
+      const nextBatch = batch.filter((card) => card.id !== current.card.id)
+      setBatch(nextBatch)
+      if (nextBatch.length === 0 || batchGraduated(nextBatch.map((card) => card.id), streaks)) {
+        startBatchOrPractice(nextPool)
+        return
+      }
+      const nextQueue = cycleBatchQueue(nextBatch, streaks, current.card.id)
+      setQueue(nextQueue)
+      present(nextQueue[0] ?? null, nextPool)
+      return
+    }
+    const rest = queue.filter((entry) => entry.card.id !== current.card.id)
+    setQueue(rest)
+    if (rest.length === 0) {
+      startBatchOrPractice(nextPool)
+      return
+    }
+    present(rest[0] ?? null, nextPool)
   }
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (optionsOpen || checkpoint || complete) return
+      if (optionsOpen || caughtUp) return
       if (feedback) {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
@@ -325,13 +395,12 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     )
   }
 
-  if (complete) {
-    const upcoming = nextDueAt(pool, (id) => getReview(id))
+  if (caughtUp) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="text-3xl font-black">You're caught up</h1>
         <p className="muted mt-3">
-          No due or new cards in this filter right now. Next review: {formatDue(upcoming)}.
+          No due reviews, new words, or practice cards are available in this filter right now.
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link to="/flashcards" className="btn btn-primary no-underline">
@@ -341,23 +410,6 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
             Back to set
           </Link>
         </div>
-      </div>
-    )
-  }
-
-  if (checkpoint) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="text-3xl font-black">Round checkpoint</h1>
-        <p className="mt-4 text-lg">
-          {roundReviewed} reviewed · {roundPromoted} promoted · {roundCards.length} items this round
-        </p>
-        <p className="muted mt-2">
-          Due pinyin and character reviews come first. A track only moves up when you recall it on the day it is due.
-        </p>
-        <button type="button" className="btn btn-primary mt-6" onClick={() => startRound(pool)}>
-          Continue
-        </button>
       </div>
     )
   }
@@ -378,6 +430,8 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         : `${currentCard.english} · ${currentCard.pinyin}`
       : expectedAnswer(currentCard, questionDirection)
     : ''
+  const phaseLabel =
+    phase === 'due' ? 'Due reviews' : phase === 'batch' ? 'New-word batch' : 'Keep practising'
 
   return (
     <div className="page-main mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
@@ -392,16 +446,17 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
 
       <div className="learn-progress">
         <div className="mb-2 flex justify-between gap-3 text-sm">
-          <span className="muted">Learn queue</span>
+          <span className="muted">{phaseLabel}</span>
           <span className="tabular-nums">
-            {pinyinDue} pinyin due · {characterDue} character due · {newCount} new
+            {pinyinDue} pinyin due · {characterDue} character due · New today: {newToday}/
+            {learnOptions.dailyNewLimit}
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
           <div
             className="h-full bg-[#4255ff]"
             style={{
-              width: `${pool.length ? ((pool.length * 2 - queuedCount) / (pool.length * 2)) * 100 : 0}%`,
+              width: `${Math.min(100, (newToday / Math.max(learnOptions.dailyNewLimit, 1)) * 100)}%`,
             }}
           />
         </div>
@@ -411,11 +466,13 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         <section className="card-surface study-card rounded-[1.4rem]">
           <StudyPrompt
             eyebrow={
-              retryIds.includes(itemKey(current))
-                ? `Retry · ${showingCharacter ? 'Characters' : 'Pinyin'}`
-                : showingCharacter
-                  ? `${characterExercise === 'production' ? 'Type the characters' : 'Characters · no pinyin'} · ${characterTierLabel(getReview(currentCard.id).characters.tier)}`
-                  : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · Pinyin · ${tierLabel(getReview(currentCard.id).pinyin.tier)}`
+              phase === 'practice'
+                ? `Keep practising · ${showingCharacter ? 'Characters' : 'Pinyin'}`
+                : retryIds.includes(itemKey(current))
+                  ? `Retry · ${showingCharacter ? 'Characters' : 'Pinyin'}`
+                  : showingCharacter
+                    ? `${characterExercise === 'production' ? 'Type the characters' : 'Characters · no pinyin'} · ${characterTierLabel(getReview(currentCard.id).characters.tier)}`
+                    : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · Pinyin · ${tierLabel(getReview(currentCard.id).pinyin.tier)}`
             }
             text={promptText}
             pinyin={!showingCharacter && questionDirection === 'zh-en' ? currentCard.pinyin : undefined}
@@ -582,7 +639,11 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       )}
 
       <p className="muted text-sm">
-        Due pinyin and character reviews are served first, then new cards. A miss only affects the track you just practiced.
+        {phase === 'practice'
+          ? 'Keep practising mixes today\'s words with reviews that are not due. These answers do not change tiers, due dates, or counts.'
+          : phase === 'batch'
+            ? 'Each new word stays in this batch until you answer it correctly twice in a row. Extra repeats do not promote it again today.'
+            : 'Due pinyin and character reviews come first. A miss only affects the track you just practiced.'}
       </p>
 
       {optionsOpen ? (
@@ -599,6 +660,17 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
               <option value="zh-en">Mandarin → English, then write Mandarin</option>
               <option value="en-zh">English → Mandarin / Pinyin</option>
             </select>
+          </label>
+          <label className="mb-3 block">
+            Daily new-word limit
+            <input
+              type="number"
+              min={0}
+              max={200}
+              className="mt-2"
+              value={learnOptions.dailyNewLimit}
+              onChange={(event) => setLearnOptions({ dailyNewLimit: Number(event.target.value) })}
+            />
           </label>
           <ToggleRow
             label="Multiple choice"

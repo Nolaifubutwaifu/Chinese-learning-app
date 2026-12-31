@@ -67,6 +67,13 @@ export interface LearnOptions {
   multipleChoice: boolean
   written: boolean
   starredOnly: boolean
+  dailyNewLimit: number
+}
+
+export interface DailyLearnState {
+  day: string
+  introducedIds: string[]
+  missedIds: string[]
 }
 
 export interface TestOptions {
@@ -114,10 +121,11 @@ export interface CardProgress {
 }
 
 export interface ProgressState {
-  version: 4
+  version: 5
   starred: string[]
   reviews: Record<string, CardProgress>
   snoozedUntil: Record<string, number>
+  dailyLearn: DailyLearnState
   matchBestMs: number | null
   theme: 'dark' | 'light'
   flashcardOptions: FlashcardOptions

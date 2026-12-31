@@ -2,6 +2,7 @@ import type {
   CardProgress,
   CardReview,
   CharacterReview,
+  DailyLearnState,
   FlashcardOptions,
   LearnOptions,
   ProgressState,
@@ -15,12 +16,14 @@ import {
   progressFromPinyin,
 } from './srs'
 import { activeSnoozes } from './snooze'
+import { clampDailyNewLimit, DEFAULT_DAILY_NEW_LIMIT, emptyDailyLearn, normalizeDailyLearn } from './learnDay'
 
 export const STORAGE_KEY_V1 = 'mandarin-flashcards-progress-v1'
 export const STORAGE_KEY_V2 = 'mandarin-flashcards-progress-v2'
 export const STORAGE_KEY_V3 = 'mandarin-flashcards-progress-v3'
-export const STORAGE_KEY = 'mandarin-flashcards-progress-v4'
-export const PROGRESS_VERSION = 4 as const
+export const STORAGE_KEY_V4 = 'mandarin-flashcards-progress-v4'
+export const STORAGE_KEY = 'mandarin-flashcards-progress-v5'
+export const PROGRESS_VERSION = 5 as const
 
 export const defaultFlashcardOptions: FlashcardOptions = {
   frontFace: 'hanzi-pinyin',
@@ -37,6 +40,7 @@ export const defaultLearnOptions: LearnOptions = {
   multipleChoice: true,
   written: true,
   starredOnly: false,
+  dailyNewLimit: DEFAULT_DAILY_NEW_LIMIT,
 }
 
 export const defaultProgress: ProgressState = {
@@ -44,6 +48,7 @@ export const defaultProgress: ProgressState = {
   starred: [],
   reviews: {},
   snoozedUntil: {},
+  dailyLearn: emptyDailyLearn(),
   matchBestMs: null,
   theme: 'dark',
   flashcardOptions: defaultFlashcardOptions,
@@ -140,8 +145,15 @@ function parseOptions(parsed: Record<string, unknown>): Pick<
     learnOptions: {
       ...defaultLearnOptions,
       ...(isRecord(parsed.learnOptions) ? parsed.learnOptions : {}),
+      dailyNewLimit: clampDailyNewLimit(
+        isRecord(parsed.learnOptions) ? parsed.learnOptions.dailyNewLimit : DEFAULT_DAILY_NEW_LIMIT,
+      ),
     },
   }
+}
+
+function parseDailyLearn(value: unknown, now: Date): DailyLearnState {
+  return normalizeDailyLearn(value, now)
 }
 
 function legacyLevel(
@@ -174,20 +186,23 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
 
   const options = parseOptions(parsed)
   const snoozedUntil = parseSnoozedUntil(parsed.snoozedUntil, now)
+  const dailyLearn = parseDailyLearn(parsed.dailyLearn, now)
   if (parsed.version === PROGRESS_VERSION) {
     return {
       version: PROGRESS_VERSION,
       ...options,
       reviews: parseReviews(parsed.reviews, now),
       snoozedUntil,
+      dailyLearn,
     }
   }
-  if (parsed.version === 3) {
+  if (parsed.version === 4 || parsed.version === 3) {
     return {
       version: PROGRESS_VERSION,
       ...options,
       reviews: parseReviews(parsed.reviews, now),
       snoozedUntil,
+      dailyLearn,
     }
   }
   if (parsed.version === 2 || isRecord(parsed.reviews)) {
@@ -196,6 +211,7 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
       ...options,
       reviews: remapPreviewKnown(parseReviews(parsed.reviews, now), now),
       snoozedUntil,
+      dailyLearn,
     }
   }
 
@@ -221,13 +237,19 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
     ...options,
     reviews,
     snoozedUntil,
+    dailyLearn,
   }
 }
 
 export function loadProgress(now: Date = new Date()): ProgressState {
   if (typeof window === 'undefined') return defaultProgress
   try {
-    const rawV4 = window.localStorage.getItem(STORAGE_KEY)
+    const rawV5 = window.localStorage.getItem(STORAGE_KEY)
+    if (rawV5) {
+      const parsed: unknown = JSON.parse(rawV5)
+      return migrateProgress(parsed, now)
+    }
+    const rawV4 = window.localStorage.getItem(STORAGE_KEY_V4)
     if (rawV4) {
       const parsed: unknown = JSON.parse(rawV4)
       return migrateProgress(parsed, now)
@@ -259,6 +281,7 @@ export function saveProgress(state: ProgressState): void {
       starred: state.starred,
       reviews: state.reviews,
       snoozedUntil: state.snoozedUntil,
+      dailyLearn: state.dailyLearn,
       matchBestMs: state.matchBestMs,
       theme: state.theme,
       flashcardOptions: state.flashcardOptions,
