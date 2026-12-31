@@ -25,7 +25,8 @@ describe('migrateProgress', () => {
       },
       now,
     )
-    expect(migrated.version).toBe(4)
+    expect(migrated.version).toBe(5)
+    expect(migrated.learnOptions.dailyNewLimit).toBe(50)
     expect(migrated.snoozedUntil).toEqual({})
     expect(migrated.starred).toEqual(['ni-hao', 'xie-xie'])
     expect(migrated.matchBestMs).toBe(12345)
@@ -163,7 +164,8 @@ describe('migrateProgress', () => {
       },
       now,
     )
-    expect(migrated.version).toBe(4)
+    expect(migrated.version).toBe(5)
+    expect(migrated.learnOptions.dailyNewLimit).toBe(50)
     expect(migrated.reviews.kept?.pinyin.tier).toBe('known')
     expect(migrated.reviews.kept?.pinyin.dueAt).toBe(999)
     expect(migrated.reviews.kept?.characters.tier).toBe('locked')
@@ -187,6 +189,36 @@ describe('migrateProgress', () => {
       now,
     )
     expect(migrated.starred).toEqual(['diet'])
+    expect(migrated.version).toBe(5)
     expect(migrated.snoozedUntil).toEqual({ diet: until })
+    expect(migrated.dailyLearn.introducedIds).toEqual([])
+  })
+
+  it('keeps v5 reviews and daily new-word progress from the same local day', () => {
+    const migrated = migrateProgress(
+      {
+        version: 5,
+        starred: ['keep-me'],
+        reviews: {},
+        snoozedUntil: {},
+        dailyLearn: {
+          day: '2026-08-10',
+          introducedIds: ['diet'],
+          missedIds: ['apple'],
+        },
+        matchBestMs: 99,
+        theme: 'dark',
+        learnOptions: { dailyNewLimit: 12 },
+      },
+      now,
+    )
+    expect(migrated.starred).toEqual(['keep-me'])
+    expect(migrated.matchBestMs).toBe(99)
+    expect(migrated.learnOptions.dailyNewLimit).toBe(12)
+    expect(migrated.dailyLearn).toEqual({
+      day: '2026-08-10',
+      introducedIds: ['diet'],
+      missedIds: ['apple'],
+    })
   })
 })

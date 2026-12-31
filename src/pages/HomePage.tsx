@@ -7,6 +7,7 @@ import { SnoozedList } from '../components/SnoozedList'
 import { TermList } from '../components/TermList'
 import { useProgress } from '../context/ProgressContext'
 import { SET_DESCRIPTION, SET_TITLE, filterCards, flashcards } from '../lib/cards'
+import { countNewToday, normalizeDailyLearn } from '../lib/learnDay'
 import { snoozedCards, withoutSnoozed } from '../lib/snooze'
 import {
   CHARACTER_TIERS,
@@ -21,13 +22,13 @@ import type { DeckFilter } from '../types'
 
 const modes = [
   { to: '/flashcards', title: 'Flashcards', blurb: 'Flip, swipe, and self-check cards against the review schedule.', icon: CardsIcon },
-  { to: '/learn', title: 'Learn', blurb: 'Review due cards first, then introduce new terms.', icon: LearnIcon },
+  { to: '/learn', title: 'Learn', blurb: 'Due reviews first, then new-word batches, then keep practising.', icon: LearnIcon },
   { to: '/test', title: 'Test', blurb: 'A practice exam with mixed question types.', icon: TestIcon },
   { to: '/match', title: 'Match', blurb: 'Race the clock to pair Mandarin and English.', icon: MatchIcon },
 ]
 
 export function HomePage({ filter }: { filter: DeckFilter }) {
-  const { starred, flashcardOptions, getReview, snoozedUntil, snoozeCard } = useProgress()
+  const { starred, flashcardOptions, getReview, snoozedUntil, snoozeCard, dailyLearn, learnOptions } = useProgress()
   const filtered = useMemo(() => filterCards(flashcards, filter, starred), [filter, starred])
   const [now] = useState(() => new Date())
   const cards = useMemo(() => withoutSnoozed(filtered, snoozedUntil, now), [filtered, snoozedUntil, now])
@@ -43,6 +44,8 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
   const dueToday = countDueToday(cards, (id) => getReview(id), now)
   const tierCounts = countByTier(cards, (id) => getReview(id))
   const characterCounts = countByCharacterTier(cards, (id) => getReview(id))
+  const todayLearn = normalizeDailyLearn(dailyLearn, now)
+  const newToday = countNewToday(cards, todayLearn.introducedIds)
 
   return (
     <div className="page-main mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
@@ -64,6 +67,9 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
             <p className="muted mt-1 text-sm">
               {dueToday.pinyin} pinyin · {dueToday.characters} characters
               {snoozed.length > 0 ? ` · ${snoozed.length} snoozed` : ''}
+            </p>
+            <p className="mt-2 text-lg font-bold tabular-nums">
+              New today: {newToday}/{learnOptions.dailyNewLimit}
             </p>
           </div>
           <Link to="/learn" className="btn btn-primary no-underline">
