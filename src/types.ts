@@ -121,7 +121,7 @@ export interface CardProgress {
 }
 
 export interface ProgressState {
-  version: 5
+  version: 6
   starred: string[]
   reviews: Record<string, CardProgress>
   snoozedUntil: Record<string, number>

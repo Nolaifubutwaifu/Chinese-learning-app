@@ -17,13 +17,15 @@ import {
 } from './srs'
 import { activeSnoozes } from './snooze'
 import { clampDailyNewLimit, DEFAULT_DAILY_NEW_LIMIT, emptyDailyLearn, normalizeDailyLearn } from './learnDay'
+import { resetWrongGlossDailyLearn, resetWrongGlossReviews } from './wrongGlossReset'
 
 export const STORAGE_KEY_V1 = 'mandarin-flashcards-progress-v1'
 export const STORAGE_KEY_V2 = 'mandarin-flashcards-progress-v2'
 export const STORAGE_KEY_V3 = 'mandarin-flashcards-progress-v3'
 export const STORAGE_KEY_V4 = 'mandarin-flashcards-progress-v4'
-export const STORAGE_KEY = 'mandarin-flashcards-progress-v5'
-export const PROGRESS_VERSION = 5 as const
+export const STORAGE_KEY_V5 = 'mandarin-flashcards-progress-v5'
+export const STORAGE_KEY = 'mandarin-flashcards-progress-v6'
+export const PROGRESS_VERSION = 6 as const
 
 export const defaultFlashcardOptions: FlashcardOptions = {
   frontFace: 'hanzi-pinyin',
@@ -166,6 +168,14 @@ function legacyLevel(
   return 'none'
 }
 
+function withWrongGlossReset(state: ProgressState): ProgressState {
+  return {
+    ...state,
+    reviews: resetWrongGlossReviews(state.reviews),
+    dailyLearn: resetWrongGlossDailyLearn(state.dailyLearn),
+  }
+}
+
 function remapPreviewKnown(reviews: Record<string, CardProgress>, now: Date): Record<string, CardProgress> {
   const next: Record<string, CardProgress> = {}
   for (const [id, progress] of Object.entries(reviews)) {
@@ -196,23 +206,23 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
       dailyLearn,
     }
   }
-  if (parsed.version === 4 || parsed.version === 3) {
-    return {
+  if (parsed.version === 5 || parsed.version === 4 || parsed.version === 3) {
+    return withWrongGlossReset({
       version: PROGRESS_VERSION,
       ...options,
       reviews: parseReviews(parsed.reviews, now),
       snoozedUntil,
       dailyLearn,
-    }
+    })
   }
   if (parsed.version === 2 || isRecord(parsed.reviews)) {
-    return {
+    return withWrongGlossReset({
       version: PROGRESS_VERSION,
       ...options,
       reviews: remapPreviewKnown(parseReviews(parsed.reviews, now), now),
       snoozedUntil,
       dailyLearn,
-    }
+    })
   }
 
   const mastery = isRecord(parsed.mastery) ? parsed.mastery : {}
@@ -232,19 +242,24 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
     }
   }
 
-  return {
+  return withWrongGlossReset({
     version: PROGRESS_VERSION,
     ...options,
     reviews,
     snoozedUntil,
     dailyLearn,
-  }
+  })
 }
 
 export function loadProgress(now: Date = new Date()): ProgressState {
   if (typeof window === 'undefined') return defaultProgress
   try {
-    const rawV5 = window.localStorage.getItem(STORAGE_KEY)
+    const rawV6 = window.localStorage.getItem(STORAGE_KEY)
+    if (rawV6) {
+      const parsed: unknown = JSON.parse(rawV6)
+      return migrateProgress(parsed, now)
+    }
+    const rawV5 = window.localStorage.getItem(STORAGE_KEY_V5)
     if (rawV5) {
       const parsed: unknown = JSON.parse(rawV5)
       return migrateProgress(parsed, now)

@@ -480,6 +480,11 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
             hanzi={currentCard.hanzi}
             showAudio={!showingCharacter && questionDirection === 'zh-en'}
             isHanzi={showingCharacter ? characterExercise !== 'production' : questionDirection === 'zh-en'}
+            notes={
+              (showingCharacter ? characterExercise === 'production' : questionDirection === 'en-zh')
+                ? currentCard.notes
+                : undefined
+            }
             extra={
               kind === 'written' && !showingCharacter && questionDirection === 'en-zh' && !feedback ? (
                 <div className="recall-hint">
@@ -612,6 +617,9 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                   {feedback.item.card.hanzi}
                 </p>
                 <p className="pinyin prompt-pinyin">{feedback.item.card.pinyin}</p>
+                {feedback.item.card.notes ? (
+                  <p className="muted mt-3 text-sm">{feedback.item.card.notes}</p>
+                ) : null}
               </div>
               <div className="mt-3">
                 <AudioButtons cardId={feedback.item.card.id} hanzi={feedback.item.card.hanzi} />

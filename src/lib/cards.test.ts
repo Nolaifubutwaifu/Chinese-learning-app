@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Flashcard } from '../types'
 import { flashcards, filterCards, normalizeDeckFilter, toggleTypeFilter } from './cards'
+import { WRONG_GLOSS_CARD_IDS } from './wrongGlossReset'
 
 const cards: Flashcard[] = [
   {
@@ -107,5 +108,19 @@ describe('HSK deck', () => {
     expect(flashcards.filter((card) => card.hskLevel === 3).length).toBe(491)
     expect(flashcards.find((card) => card.id === 'ni-hao')?.hskLevel).toBe(1)
     expect(flashcards.find((card) => card.id === 'pingguo')?.hskLevel).toBe(1)
+  })
+
+  it('keeps corrected HSK glosses and synonym usage notes', () => {
+    const byId = new Map(flashcards.map((card) => [card.id, card]))
+    expect(byId.get('dongxi-949fb2')?.english).toBe('thing; stuff')
+    expect(byId.get('kan-5f386e')?.english).toBe('to look at; to watch; to read')
+    expect(byId.get('guo-e19e21')?.notes).toContain('过 guo: experienced-action particle')
+    expect(byId.get('hua-9be461')?.english).toContain('to spend')
+    expect(byId.get('keyi-791761')?.notes).toContain('Compare 能')
+    expect(byId.get('miantiao')?.notes).toContain('Same as 面条儿')
+    expect(byId.get('ruguo-24a9af')?.category).toBe('Grammar words')
+    expect(byId.get('bu-tong-b3d980')?.type).toBe('word')
+    expect(WRONG_GLOSS_CARD_IDS).toHaveLength(57)
+    expect(WRONG_GLOSS_CARD_IDS.every((id) => byId.has(id))).toBe(true)
   })
 })
