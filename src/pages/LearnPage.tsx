@@ -82,8 +82,12 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const [scheduleEpoch, setScheduleEpoch] = useState(0)
 
   const writtenEnabled = learnOptions.written || !learnOptions.multipleChoice
-  const dueNow = pool.filter((card) => isDue(getReview(card.id), new Date()))
+  const dueReviews = pool.filter((card) => {
+    const review = getReview(card.id)
+    return review.tier !== 'new' && isDue(review, new Date())
+  })
   const newCount = pool.filter((card) => getReview(card.id).tier === 'new').length
+  const queuedCount = dueReviews.length + newCount
 
   const needsWrittenRecall = (tier: ReviewTier, cardId: string): boolean => {
     if (!writtenEnabled) return false
@@ -295,14 +299,14 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         <div className="mb-2 flex justify-between gap-3 text-sm">
           <span className="muted">Learn queue</span>
           <span className="tabular-nums">
-            {dueNow.length} due · {newCount} new
+            {dueReviews.length} due · {newCount} new
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
           <div
             className="h-full bg-[#4255ff]"
             style={{
-              width: `${pool.length ? ((pool.length - dueNow.length) / pool.length) * 100 : 0}%`,
+              width: `${pool.length ? ((pool.length - queuedCount) / pool.length) * 100 : 0}%`,
             }}
           />
         </div>

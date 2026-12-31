@@ -9,7 +9,7 @@ import { REVIEW_TIERS, TIER_LABELS, countByTier, countDueToday } from '../lib/sr
 import type { DeckFilter } from '../types'
 
 const modes = [
-  { to: '/flashcards', title: 'Flashcards', blurb: 'Flip, swipe, and sort Know vs Still learning.', icon: CardsIcon },
+  { to: '/flashcards', title: 'Flashcards', blurb: 'Flip, swipe, and self-check cards against the review schedule.', icon: CardsIcon },
   { to: '/learn', title: 'Learn', blurb: 'Review due cards first, then introduce new terms.', icon: LearnIcon },
   { to: '/test', title: 'Test', blurb: 'A practice exam with mixed question types.', icon: TestIcon },
   { to: '/match', title: 'Match', blurb: 'Race the clock to pair Mandarin and English.', icon: MatchIcon },
