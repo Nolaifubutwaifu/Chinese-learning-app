@@ -25,7 +25,8 @@ describe('migrateProgress', () => {
       },
       now,
     )
-    expect(migrated.version).toBe(3)
+    expect(migrated.version).toBe(4)
+    expect(migrated.snoozedUntil).toEqual({})
     expect(migrated.starred).toEqual(['ni-hao', 'xie-xie'])
     expect(migrated.matchBestMs).toBe(12345)
     expect(migrated.theme).toBe('light')
@@ -162,8 +163,30 @@ describe('migrateProgress', () => {
       },
       now,
     )
+    expect(migrated.version).toBe(4)
     expect(migrated.reviews.kept?.pinyin.tier).toBe('known')
     expect(migrated.reviews.kept?.pinyin.dueAt).toBe(999)
     expect(migrated.reviews.kept?.characters.tier).toBe('locked')
+    expect(migrated.snoozedUntil).toEqual({})
+  })
+
+  it('keeps active snoozes from v4 progress and drops expired ones', () => {
+    const until = addLocalDays(now, 30).getTime()
+    const migrated = migrateProgress(
+      {
+        version: 4,
+        starred: ['diet'],
+        reviews: {},
+        snoozedUntil: {
+          diet: until,
+          expired: addLocalDays(now, -1).getTime(),
+        },
+        matchBestMs: null,
+        theme: 'dark',
+      },
+      now,
+    )
+    expect(migrated.starred).toEqual(['diet'])
+    expect(migrated.snoozedUntil).toEqual({ diet: until })
   })
 })

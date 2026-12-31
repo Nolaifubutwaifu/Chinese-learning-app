@@ -114,9 +114,10 @@ export interface CardProgress {
 }
 
 export interface ProgressState {
-  version: 3
+  version: 4
   starred: string[]
   reviews: Record<string, CardProgress>
+  snoozedUntil: Record<string, number>
   matchBestMs: number | null
   theme: 'dark' | 'light'
   flashcardOptions: FlashcardOptions

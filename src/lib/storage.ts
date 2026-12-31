@@ -14,11 +14,13 @@ import {
   migratedReview,
   progressFromPinyin,
 } from './srs'
+import { activeSnoozes } from './snooze'
 
 export const STORAGE_KEY_V1 = 'mandarin-flashcards-progress-v1'
 export const STORAGE_KEY_V2 = 'mandarin-flashcards-progress-v2'
-export const STORAGE_KEY = 'mandarin-flashcards-progress-v3'
-export const PROGRESS_VERSION = 3 as const
+export const STORAGE_KEY_V3 = 'mandarin-flashcards-progress-v3'
+export const STORAGE_KEY = 'mandarin-flashcards-progress-v4'
+export const PROGRESS_VERSION = 4 as const
 
 export const defaultFlashcardOptions: FlashcardOptions = {
   frontFace: 'hanzi-pinyin',
@@ -41,6 +43,7 @@ export const defaultProgress: ProgressState = {
   version: PROGRESS_VERSION,
   starred: [],
   reviews: {},
+  snoozedUntil: {},
   matchBestMs: null,
   theme: 'dark',
   flashcardOptions: defaultFlashcardOptions,
@@ -103,6 +106,15 @@ function parseCardProgress(value: unknown, now: Date): CardProgress | null {
   return progressFromPinyin(pinyin, now)
 }
 
+function parseSnoozedUntil(value: unknown, now: Date): Record<string, number> {
+  if (!isRecord(value)) return {}
+  const parsed: Record<string, number> = {}
+  for (const [id, until] of Object.entries(value)) {
+    if (typeof until === 'number' && Number.isFinite(until)) parsed[id] = until
+  }
+  return activeSnoozes(parsed, now)
+}
+
 function parseReviews(value: unknown, now: Date): Record<string, CardProgress> {
   if (!isRecord(value)) return {}
   const reviews: Record<string, CardProgress> = {}
@@ -161,11 +173,21 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
   if (!isRecord(parsed)) return { ...defaultProgress }
 
   const options = parseOptions(parsed)
+  const snoozedUntil = parseSnoozedUntil(parsed.snoozedUntil, now)
   if (parsed.version === PROGRESS_VERSION) {
     return {
       version: PROGRESS_VERSION,
       ...options,
       reviews: parseReviews(parsed.reviews, now),
+      snoozedUntil,
+    }
+  }
+  if (parsed.version === 3) {
+    return {
+      version: PROGRESS_VERSION,
+      ...options,
+      reviews: parseReviews(parsed.reviews, now),
+      snoozedUntil,
     }
   }
   if (parsed.version === 2 || isRecord(parsed.reviews)) {
@@ -173,6 +195,7 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
       version: PROGRESS_VERSION,
       ...options,
       reviews: remapPreviewKnown(parseReviews(parsed.reviews, now), now),
+      snoozedUntil,
     }
   }
 
@@ -197,13 +220,19 @@ export function migrateProgress(parsed: unknown, now: Date = new Date()): Progre
     version: PROGRESS_VERSION,
     ...options,
     reviews,
+    snoozedUntil,
   }
 }
 
 export function loadProgress(now: Date = new Date()): ProgressState {
   if (typeof window === 'undefined') return defaultProgress
   try {
-    const rawV3 = window.localStorage.getItem(STORAGE_KEY)
+    const rawV4 = window.localStorage.getItem(STORAGE_KEY)
+    if (rawV4) {
+      const parsed: unknown = JSON.parse(rawV4)
+      return migrateProgress(parsed, now)
+    }
+    const rawV3 = window.localStorage.getItem(STORAGE_KEY_V3)
     if (rawV3) {
       const parsed: unknown = JSON.parse(rawV3)
       return migrateProgress(parsed, now)
@@ -229,6 +258,7 @@ export function saveProgress(state: ProgressState): void {
       version: PROGRESS_VERSION,
       starred: state.starred,
       reviews: state.reviews,
+      snoozedUntil: state.snoozedUntil,
       matchBestMs: state.matchBestMs,
       theme: state.theme,
       flashcardOptions: state.flashcardOptions,

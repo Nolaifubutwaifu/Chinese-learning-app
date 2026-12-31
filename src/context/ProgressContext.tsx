@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { isCardSnoozed, snoozeUntil } from '../lib/snooze'
 import { applyCardProgress, emptyProgress, type ReviewInput, type ReviewOptions } from '../lib/srs'
 import { loadProgress, saveProgress } from '../lib/storage'
 import type {
@@ -23,6 +24,9 @@ interface ProgressContextValue extends ProgressState {
   applyCardReview: (id: string, input: ReviewInput, options?: ReviewOptions) => CardProgress
   restoreReview: (id: string, previous: CardProgress | undefined) => void
   resetReviews: () => void
+  snoozeCard: (id: string, now?: Date) => void
+  unsnoozeCard: (id: string) => void
+  isSnoozed: (id: string, now?: Date) => boolean
   setMatchBest: (ms: number) => boolean
   setTheme: (theme: 'dark' | 'light') => void
   toggleTheme: () => void
@@ -81,6 +85,27 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({ ...prev, reviews: {} }))
   }, [])
 
+  const snoozeCard = useCallback((id: string, now: Date = new Date()) => {
+    setState((prev) => ({
+      ...prev,
+      snoozedUntil: { ...prev.snoozedUntil, [id]: snoozeUntil(now) },
+    }))
+  }, [])
+
+  const unsnoozeCard = useCallback((id: string) => {
+    setState((prev) => {
+      if (!(id in prev.snoozedUntil)) return prev
+      const snoozedUntil = { ...prev.snoozedUntil }
+      delete snoozedUntil[id]
+      return { ...prev, snoozedUntil }
+    })
+  }, [])
+
+  const isSnoozed = useCallback(
+    (id: string, now: Date = new Date()) => isCardSnoozed(id, state.snoozedUntil, now),
+    [state.snoozedUntil],
+  )
+
   const setMatchBest = useCallback((ms: number) => {
     let improved = false
     setState((prev) => {
@@ -124,6 +149,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       applyCardReview,
       restoreReview,
       resetReviews,
+      snoozeCard,
+      unsnoozeCard,
+      isSnoozed,
       setMatchBest,
       setTheme,
       toggleTheme,
@@ -138,6 +166,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       applyCardReview,
       restoreReview,
       resetReviews,
+      snoozeCard,
+      unsnoozeCard,
+      isSnoozed,
       setMatchBest,
       setTheme,
       toggleTheme,

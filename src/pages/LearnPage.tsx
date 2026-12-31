@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AudioButtons } from '../components/AudioButtons'
 import { Modal, ToggleRow } from '../components/Modal'
+import { NotNowButton } from '../components/NotNowButton'
 import { StudyPrompt } from '../components/StudyPrompt'
 import { useProgress } from '../context/ProgressContext'
 import {
@@ -14,6 +15,7 @@ import {
   recallHint,
 } from '../lib/answers'
 import { filterCards, flashcards } from '../lib/cards'
+import { withoutSnoozed } from '../lib/snooze'
 import { hanziPromptClass } from '../lib/hanzi'
 import { buildChoices } from '../lib/distractors'
 import { shuffle } from '../lib/shuffle'
@@ -76,13 +78,20 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     getReview,
     applyCardReview,
     resetReviews,
+    snoozedUntil,
+    snoozeCard,
   } = useProgress()
 
-  const pool = useMemo(() => {
+  const filteredPool = useMemo(() => {
     let cards = filterCards(flashcards, filter, starred)
     if (learnOptions.starredOnly) cards = cards.filter((card) => starred.includes(card.id))
     return cards
   }, [filter, starred, learnOptions.starredOnly])
+
+  const pool = useMemo(
+    () => withoutSnoozed(filteredPool, snoozedUntil),
+    [filteredPool, snoozedUntil],
+  )
 
   const [queue, setQueue] = useState<LearnItem[]>([])
   const [roundCards, setRoundCards] = useState<LearnItem[]>([])
@@ -186,12 +195,12 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   }
 
   useEffect(() => {
-    if (pool.length === 0) return
-    startRound(pool)
+    if (filteredPool.length === 0) return
+    startRound(withoutSnoozed(filteredPool, snoozedUntil))
     setSessionReady(true)
-    // Intentionally start when the filtered pool or options change.
+    // Restart when filters or options change. Mid-round snoozes update the queue locally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written, scheduleEpoch])
+  }, [filteredPool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written, scheduleEpoch])
 
   const finishOrAdvance = (item: LearnItem, feedbackState: Feedback, override = false) => {
     const practiceOnly = retryIds.includes(itemKey(item))
@@ -267,6 +276,23 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const continueAfterFeedback = (override = false) => {
     if (!feedback) return
     finishOrAdvance(feedback.item, feedback, override)
+  }
+
+  const snoozeCurrent = () => {
+    if (!current) return
+    snoozeCard(current.card.id)
+    const rest = queue.filter((entry) => entry.card.id !== current.card.id)
+    setQueue(rest)
+    setRetryIds((prev) => prev.filter((id) => !id.startsWith(`${current.card.id}:`)))
+    setFeedback(null)
+    setTyped('')
+    setHintOpen(false)
+    if (rest.length === 0) {
+      setCheckpoint(true)
+      setCurrent(null)
+      return
+    }
+    present(rest[0] ?? null, pool.filter((card) => card.id !== current.card.id))
   }
 
   useEffect(() => {
@@ -452,15 +478,18 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                 )
               })}
               {!feedback ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() =>
-                    setFeedback({ correct: false, item: current, given: "Don't know", hinted: false })
-                  }
-                >
-                  Don't know?
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() =>
+                      setFeedback({ correct: false, item: current, given: "Don't know", hinted: false })
+                    }
+                  >
+                    Don't know?
+                  </button>
+                  <NotNowButton onClick={snoozeCurrent} />
+                </div>
               ) : null}
             </div>
           ) : (
@@ -505,6 +534,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                   >
                     Don't know?
                   </button>
+                  <NotNowButton onClick={snoozeCurrent} />
                 </div>
               ) : null}
             </form>
@@ -542,6 +572,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                     Override: I was right
                   </button>
                 ) : null}
+                <NotNowButton onClick={snoozeCurrent} />
               </div>
             </div>
           ) : null}

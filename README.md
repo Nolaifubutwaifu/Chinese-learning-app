@@ -10,6 +10,7 @@ HSK 1–3 vocabulary follows the November 2025 HSK exam syllabus (in force July 
 - **Learn** — spaced-repetition rounds of due cards first, then new terms, with mastery tiers from Learning through Mastered
 - **Test** — configurable practice exam with True/False, Multiple Choice, Matching, and Written questions
 - **Match** — timed 12-tile matching game with a 1 second miss penalty
+- **Not now** — snooze a word for 30 days from Home or any study card. Snoozed words keep their review progress, stay out of due/new queues and study modes, and can be brought back from the Home Snoozed list.
 
 ## Add new phrases
 

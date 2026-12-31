@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { FlipCard } from '../components/FlipCard'
 import { StarIcon } from '../components/Icons'
 import { Modal, ToggleRow } from '../components/Modal'
+import { NotNowButton } from '../components/NotNowButton'
 import { ProgressRing } from '../components/ProgressRing'
 import { useProgress } from '../context/ProgressContext'
 import { filterCards, flashcards } from '../lib/cards'
+import { withoutSnoozed } from '../lib/snooze'
 import { playCardAudio } from '../lib/speech'
 import { shuffle } from '../lib/shuffle'
 import type { CardProgress, DeckFilter, Flashcard, FrontFace } from '../types'
@@ -27,16 +29,22 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
     applyCardReview,
     restoreReview,
     reviews,
+    snoozedUntil,
+    snoozeCard,
   } = useProgress()
 
   const starredKey = flashcardOptions.starredOnly || filter.kind === 'starred' ? starred.join('|') : ''
-  const baseCards = useMemo(() => {
+  const filteredCards = useMemo(() => {
     let cards = filterCards(flashcards, filter, starred)
     if (flashcardOptions.starredOnly) cards = cards.filter((card) => starred.includes(card.id))
     return cards
     // starredKey keeps the deck stable when starring during a round.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, starredKey, flashcardOptions.starredOnly])
+  const baseCards = useMemo(
+    () => withoutSnoozed(filteredCards, snoozedUntil),
+    [filteredCards, snoozedUntil],
+  )
 
   const [order, setOrder] = useState<Flashcard[]>(baseCards)
   const [index, setIndex] = useState(0)
@@ -71,8 +79,10 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
   )
 
   useEffect(() => {
-    restart(baseCards)
-  }, [baseCards, restart])
+    restart(withoutSnoozed(filteredCards, snoozedUntil))
+    // Restart when the filtered deck changes. Mid-round snoozes remove the card locally.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filteredCards, restart])
 
   useEffect(() => {
     if (!flashcardOptions.autoPlay || flashcardOptions.trackProgress || !current || roundDone) return
@@ -130,6 +140,37 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
     },
     [applyCardReview, current, deck, getReview, know, reviews, roundDone, still],
   )
+
+  const snoozeCurrent = useCallback(() => {
+    if (!current || roundDone) return
+    snoozeCard(current.id)
+    const nextOrder = order.filter((card) => card.id !== current.id)
+    const nextKnow = know.filter((id) => id !== current.id)
+    const nextStill = still.filter((id) => id !== current.id)
+    setOrder(nextOrder)
+    setKnow(nextKnow)
+    setStill(nextStill)
+    setFlipped(false)
+    setDragX(0)
+    if (nextOrder.length === 0) {
+      setRoundDone(flashcardOptions.trackProgress && nextKnow.length + nextStill.length > 0)
+      setIndex(0)
+      return
+    }
+    if (flashcardOptions.trackProgress && nextKnow.length + nextStill.length >= nextOrder.length) {
+      setRoundDone(true)
+      return
+    }
+    setIndex((value) => Math.min(value, nextOrder.length - 1))
+  }, [
+    current,
+    flashcardOptions.trackProgress,
+    know,
+    order,
+    roundDone,
+    snoozeCard,
+    still,
+  ])
 
   const undo = useCallback(() => {
     const last = history[history.length - 1]
@@ -198,7 +239,7 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
 
   const stillCards = flashcards.filter((card) => still.includes(card.id))
 
-  if (baseCards.length === 0) {
+  if (filteredCards.length === 0 || (baseCards.length === 0 && order.length === 0 && !roundDone)) {
     return (
       <EmptyMode message="No cards available for Flashcards with the current filters." />
     )
@@ -331,6 +372,7 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
         >
           <StarIcon filled={current ? isStarred(current.id) : false} />
         </button>
+        <NotNowButton onClick={snoozeCurrent} disabled={!current} />
         <button type="button" className="btn btn-ghost" onClick={undo} disabled={history.length === 0}>
           Undo
         </button>
