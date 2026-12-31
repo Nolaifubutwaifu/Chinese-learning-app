@@ -1,14 +1,24 @@
 export type CardType = 'word' | 'phrase'
 
-export type MasteryStatus = 'not_started' | 'still_learning' | 'mastered'
-
-export type LearnLevel = 'unseen' | 'familiar' | 'mastered'
+export type ReviewTier =
+  | 'new'
+  | 'learning'
+  | 'daily1'
+  | 'daily2'
+  | 'daily3'
+  | 'known'
+  | 'strong'
+  | 'mastered'
 
 export type StudyDirection = 'zh-en' | 'en-zh'
 
 export type FrontFace = 'hanzi-pinyin' | 'hanzi' | 'english'
 
-export type DeckFilterKind = 'all' | 'words' | 'phrases' | 'starred' | 'category'
+export type DeckFilterKind = 'all' | 'starred' | 'category'
+
+export type TypeFilter = 'all' | 'words' | 'phrases'
+
+export type ReviewSource = 'learn' | 'flashcards'
 
 export interface Flashcard {
   id: string
@@ -27,6 +37,7 @@ export interface Flashcard {
 export interface DeckFilter {
   kind: DeckFilterKind
   category?: string
+  type: TypeFilter
 }
 
 export interface FlashcardOptions {
@@ -56,10 +67,23 @@ export interface TestOptions {
   filter: DeckFilterKind
 }
 
+export interface CardReview {
+  tier: ReviewTier
+  dueAt: number
+  lastReviewedAt: number | null
+  lastCountedOn: string | null
+  lastPromotedOn: string | null
+  lastDemotedOn: string | null
+  reviewCount: number
+  correctCount: number
+  lapseCount: number
+  hadWrittenEnZh: boolean
+}
+
 export interface ProgressState {
+  version: 2
   starred: string[]
-  mastery: Record<string, MasteryStatus>
-  learn: Record<string, LearnLevel>
+  reviews: Record<string, CardReview>
   matchBestMs: number | null
   theme: 'dark' | 'light'
   flashcardOptions: FlashcardOptions

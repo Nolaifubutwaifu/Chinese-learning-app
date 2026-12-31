@@ -1,11 +1,11 @@
 # Mandarin Flashcards
 
-A Quizlet-inspired Mandarin study app for Taiga Projects. Cards live in one editable JSON file and progress stays in the browser.
+A Quizlet-inspired Mandarin study app for Taiga Projects. Cards live in one editable JSON file and progress stays in the browser. Deck filters combine category with Words, Phrases, or both.
 
 ## Study modes
 
 - **Flashcards** — 3D flip, swipe sorting, Track Progress, shuffle, auto-play, and keyboard shortcuts
-- **Learn** — adaptive rounds of up to 7 cards, multiple choice then written recall
+- **Learn** — spaced-repetition rounds of due cards first, then new terms, with mastery tiers from Learning through Mastered
 - **Test** — configurable practice exam with True/False, Multiple Choice, Matching, and Written questions
 - **Match** — timed 12-tile matching game with a 1 second miss penalty
 

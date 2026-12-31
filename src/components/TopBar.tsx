@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useProgress } from '../context/ProgressContext'
 import { categoriesOf } from '../lib/cards'
-import type { DeckFilter } from '../types'
+import type { DeckFilter, TypeFilter } from '../types'
 import { MoonIcon, SunIcon } from './Icons'
 
 export function TopBar({
@@ -13,6 +13,8 @@ export function TopBar({
 }) {
   const { theme, toggleTheme } = useProgress()
   const categories = categoriesOf()
+
+  const setType = (type: TypeFilter) => onFilterChange({ ...filter, type })
 
   return (
     <header className="topbar">
@@ -46,8 +48,6 @@ export function TopBar({
           {(
             [
               ['all', 'All'],
-              ['words', 'Words'],
-              ['phrases', 'Phrases'],
               ['starred', 'Starred'],
             ] as const
           ).map(([kind, label]) => (
@@ -55,7 +55,23 @@ export function TopBar({
               key={kind}
               type="button"
               className={`chip ${filter.kind === kind ? 'active' : ''}`}
-              onClick={() => onFilterChange({ kind })}
+              onClick={() => onFilterChange({ kind, type: filter.type })}
+            >
+              {label}
+            </button>
+          ))}
+          {(
+            [
+              ['all', 'Words + phrases'],
+              ['words', 'Words'],
+              ['phrases', 'Phrases'],
+            ] as const
+          ).map(([type, label]) => (
+            <button
+              key={type}
+              type="button"
+              className={`chip ${filter.type === type ? 'active' : ''}`}
+              onClick={() => setType(type)}
             >
               {label}
             </button>
@@ -65,7 +81,11 @@ export function TopBar({
             value={filter.kind === 'category' ? filter.category : ''}
             onChange={(event) => {
               const category = event.target.value
-              onFilterChange(category ? { kind: 'category', category } : { kind: 'all' })
+              onFilterChange(
+                category
+                  ? { kind: 'category', category, type: filter.type }
+                  : { kind: 'all', type: filter.type },
+              )
             }}
             className="category-filter"
           >

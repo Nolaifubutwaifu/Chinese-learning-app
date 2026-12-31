@@ -15,7 +15,14 @@ import { filterCards, flashcards } from '../lib/cards'
 import { hanziPromptClass } from '../lib/hanzi'
 import { buildChoices } from '../lib/distractors'
 import { shuffle } from '../lib/shuffle'
-import type { DeckFilter, Flashcard, LearnLevel, StudyDirection } from '../types'
+import {
+  applyReview,
+  isDue,
+  nextDueAt,
+  selectLearnQueue,
+  tierLabel,
+} from '../lib/srs'
+import type { DeckFilter, Flashcard, ReviewTier, StudyDirection } from '../types'
 
 const ROUND_SIZE = 7
 
@@ -25,11 +32,19 @@ interface Feedback {
   correct: boolean
   card: Flashcard
   given: string
+  hinted: boolean
 }
 
-function nextLevel(level: LearnLevel): LearnLevel {
-  if (level === 'unseen') return 'familiar'
-  return 'mastered'
+function formatDue(dueAt: number | null): string {
+  if (dueAt === null) return 'No upcoming reviews'
+  if (dueAt <= Date.now()) return 'Due now'
+  return new Date(dueAt).toLocaleString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }
 
 export function LearnPage({ filter }: { filter: DeckFilter }) {
@@ -37,9 +52,9 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     starred,
     learnOptions,
     setLearnOptions,
-    getLearnLevel,
-    setLearnLevel,
-    resetLearn,
+    getReview,
+    applyCardReview,
+    resetReviews,
   } = useProgress()
 
   const pool = useMemo(() => {
@@ -60,38 +75,28 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const [checkpoint, setCheckpoint] = useState(false)
   const [complete, setComplete] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
-  const [roundFamiliar, setRoundFamiliar] = useState(0)
-  const [roundMastered, setRoundMastered] = useState(0)
+  const [roundPromoted, setRoundPromoted] = useState(0)
+  const [roundReviewed, setRoundReviewed] = useState(0)
   const [sessionReady, setSessionReady] = useState(false)
+  const [retryIds, setRetryIds] = useState<string[]>([])
+  const [scheduleEpoch, setScheduleEpoch] = useState(0)
 
-  const remaining = pool.filter((card) => getLearnLevel(card.id) !== 'mastered')
-  const masteredCount = pool.filter((card) => getLearnLevel(card.id) === 'mastered').length
+  const writtenEnabled = learnOptions.written || !learnOptions.multipleChoice
+  const dueNow = pool.filter((card) => isDue(getReview(card.id), new Date()))
+  const newCount = pool.filter((card) => getReview(card.id).tier === 'new').length
 
-  const startRound = (cards: Flashcard[]) => {
-    const unfinished = cards.filter((card) => getLearnLevel(card.id) !== 'mastered')
-    if (unfinished.length === 0) {
-      setComplete(true)
-      setCheckpoint(false)
-      setCurrent(null)
-      return
-    }
-    const unseen = unfinished.filter((card) => getLearnLevel(card.id) === 'unseen')
-    const familiar = unfinished.filter((card) => getLearnLevel(card.id) === 'familiar')
-    const next = [...shuffle(familiar), ...shuffle(unseen)].slice(0, ROUND_SIZE)
-    setRoundCards(next)
-    setQueue(next)
-    setCheckpoint(false)
-    setComplete(false)
-    setRoundFamiliar(0)
-    setRoundMastered(0)
-    setFeedback(null)
-    setTyped('')
-    present(next[0] ?? null, cards)
+  const needsWrittenRecall = (tier: ReviewTier, cardId: string): boolean => {
+    if (!writtenEnabled) return false
+    if (tier === 'strong') return true
+    if (tier === 'daily3' && !getReview(cardId).hadWrittenEnZh) return true
+    return false
   }
 
   const directionForCard = (card: Flashcard): StudyDirection => {
+    const review = getReview(card.id)
+    if (needsWrittenRecall(review.tier, card.id)) return 'en-zh'
     if (learnOptions.direction === 'en-zh') return 'en-zh'
-    return getLearnLevel(card.id) === 'unseen' ? 'zh-en' : 'en-zh'
+    return review.tier === 'new' ? 'zh-en' : 'en-zh'
   }
 
   const present = (card: Flashcard | null, sourcePool: Flashcard[]) => {
@@ -100,11 +105,11 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     setHintOpen(false)
     setFeedback(null)
     if (!card) return
-    const level = getLearnLevel(card.id)
+    const review = getReview(card.id)
     const direction = directionForCard(card)
-    const writtenEnabled = learnOptions.written || !learnOptions.multipleChoice
     const choiceEnabled = learnOptions.multipleChoice || !learnOptions.written
-    const useWritten = writtenEnabled && (!choiceEnabled || level !== 'unseen')
+    const forceWritten = needsWrittenRecall(review.tier, card.id)
+    const useWritten = forceWritten || (writtenEnabled && (!choiceEnabled || review.tier !== 'new'))
     const nextKind: QuestionKind = useWritten ? 'written' : 'choice'
     setQuestionDirection(direction)
     setKind(nextKind)
@@ -113,32 +118,76 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     }
   }
 
+  const startRound = (cards: Flashcard[]) => {
+    const queued = selectLearnQueue(cards, (id) => getReview(id), new Date())
+    const dueCards = queued.filter((card) => getReview(card.id).tier !== 'new')
+    const newCards = shuffle(queued.filter((card) => getReview(card.id).tier === 'new'))
+    const nextQueue = [...dueCards, ...newCards]
+    if (nextQueue.length === 0) {
+      setComplete(true)
+      setCheckpoint(false)
+      setCurrent(null)
+      return
+    }
+    const next = nextQueue.slice(0, ROUND_SIZE)
+    setRoundCards(next)
+    setQueue(next)
+    setCheckpoint(false)
+    setComplete(false)
+    setRoundPromoted(0)
+    setRoundReviewed(0)
+    setFeedback(null)
+    setTyped('')
+    present(next[0] ?? null, cards)
+  }
+
   useEffect(() => {
     if (pool.length === 0) return
     startRound(pool)
     setSessionReady(true)
     // Intentionally start when the filtered pool or options change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written])
+  }, [pool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written, scheduleEpoch])
 
-  const finishOrAdvance = (card: Flashcard, correct: boolean) => {
-    if (correct) {
-      const updated = nextLevel(getLearnLevel(card.id))
-      setLearnLevel(card.id, updated)
-      if (updated === 'familiar') setRoundFamiliar((value) => value + 1)
-      if (updated === 'mastered') setRoundMastered((value) => value + 1)
-      const rest = queue.filter((item) => item.id !== card.id)
+  const finishOrAdvance = (card: Flashcard, feedbackState: Feedback, override = false) => {
+    const practiceOnly = retryIds.includes(card.id)
+    const hinted = override || feedbackState.hinted
+    const correct = feedbackState.correct || override
+    const previous = getReview(card.id)
+    const writtenEnZh = kind === 'written' && questionDirection === 'en-zh'
+    const input = {
+      correct,
+      hinted,
+      writtenEnZh,
+      source: 'learn' as const,
+      practiceOnly,
+    }
+    const now = new Date()
+    const nextReview = applyReview(previous, input, {
+      writtenEnabled,
+      now,
+    })
+    applyCardReview(card.id, input, { writtenEnabled, now })
+    setRoundReviewed((value) => value + 1)
+    if (nextReview.tier !== previous.tier && nextReview.lastPromotedOn === nextReview.lastCountedOn) {
+      setRoundPromoted((value) => value + 1)
+    }
+
+    if (!correct) {
+      setRetryIds((prev) => (prev.includes(card.id) ? prev : [...prev, card.id]))
+      const rest = [...queue.filter((item) => item.id !== card.id), card]
       setQueue(rest)
-      if (rest.length === 0) {
-        setCheckpoint(true)
-        setCurrent(null)
-        return
-      }
       present(rest[0] ?? null, pool)
       return
     }
-    const rest = [...queue.filter((item) => item.id !== card.id), card]
+
+    const rest = queue.filter((item) => item.id !== card.id)
     setQueue(rest)
+    if (rest.length === 0) {
+      setCheckpoint(true)
+      setCurrent(null)
+      return
+    }
     present(rest[0] ?? null, pool)
   }
 
@@ -149,18 +198,19 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       correct,
       card: current,
       given: choiceLabel(choice, questionDirection),
+      hinted: false,
     })
   }
 
   const submitWritten = () => {
     if (!current || feedback) return
     const correct = matchesWrittenAnswer(typed, current, questionDirection)
-    setFeedback({ correct, card: current, given: typed })
+    setFeedback({ correct, card: current, given: typed, hinted: hintOpen })
   }
 
   const continueAfterFeedback = (override = false) => {
     if (!feedback) return
-    finishOrAdvance(feedback.card, feedback.correct || override)
+    finishOrAdvance(feedback.card, feedback, override)
   }
 
   useEffect(() => {
@@ -194,21 +244,17 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   }
 
   if (complete) {
+    const upcoming = nextDueAt(pool, (id) => getReview(id))
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="text-3xl font-black">Set mastered</h1>
-        <p className="muted mt-3">You worked through every term in this Learn session.</p>
+        <h1 className="text-3xl font-black">You're caught up</h1>
+        <p className="muted mt-3">
+          No due or new cards in this filter right now. Next review: {formatDue(upcoming)}.
+        </p>
         <div className="mt-6 flex justify-center gap-3">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              resetLearn()
-              setComplete(false)
-            }}
-          >
-            Study again
-          </button>
+          <Link to="/flashcards" className="btn btn-primary no-underline">
+            Practice with Flashcards
+          </Link>
           <Link to="/" className="btn btn-ghost no-underline">
             Back to set
           </Link>
@@ -218,17 +264,14 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   }
 
   if (checkpoint) {
-    const stillNeedRecall = roundCards.length - roundMastered
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="text-3xl font-black">Round checkpoint</h1>
         <p className="mt-4 text-lg">
-          {roundMastered} mastered this round · {roundFamiliar} now familiar · {stillNeedRecall} still
-          need another correct answer
+          {roundReviewed} reviewed · {roundPromoted} promoted · {roundCards.length} cards this round
         </p>
         <p className="muted mt-2">
-          Terms become mastered after Mandarin → English recognition and a later English → Mandarin
-          written recall.
+          Due cards come first. A card only moves up when you recall it on the day it is due.
         </p>
         <button type="button" className="btn btn-primary mt-6" onClick={() => startRound(pool)}>
           Continue
@@ -250,15 +293,17 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
 
       <div className="learn-progress">
         <div className="mb-2 flex justify-between gap-3 text-sm">
-          <span className="muted">Learn progress</span>
+          <span className="muted">Learn queue</span>
           <span className="tabular-nums">
-            {masteredCount} / {pool.length} mastered
+            {dueNow.length} due · {newCount} new
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
           <div
             className="h-full bg-[#4255ff]"
-            style={{ width: `${pool.length ? (masteredCount / pool.length) * 100 : 0}%` }}
+            style={{
+              width: `${pool.length ? ((pool.length - dueNow.length) / pool.length) * 100 : 0}%`,
+            }}
           />
         </div>
       </div>
@@ -267,9 +312,11 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         <section className="card-surface study-card rounded-[1.4rem]">
           <StudyPrompt
             eyebrow={
-              kind === 'written' && questionDirection === 'en-zh'
-                ? 'Write in Mandarin · Active recall'
-                : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · Round of ${roundCards.length}`
+              retryIds.includes(current.id)
+                ? `Retry · ${tierLabel(getReview(current.id).tier)}`
+                : kind === 'written' && questionDirection === 'en-zh'
+                  ? `Write in Mandarin · ${tierLabel(getReview(current.id).tier)}`
+                  : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · ${tierLabel(getReview(current.id).tier)}`
             }
             text={promptFor(current, questionDirection)}
             pinyin={questionDirection === 'zh-en' ? current.pinyin : undefined}
@@ -323,7 +370,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                   type="button"
                   className="btn btn-ghost"
                   onClick={() =>
-                    setFeedback({ correct: false, card: current, given: "Don't know" })
+                    setFeedback({ correct: false, card: current, given: "Don't know", hinted: false })
                   }
                 >
                   Don't know?
@@ -361,7 +408,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                     type="button"
                     className="btn btn-ghost"
                     onClick={() =>
-                      setFeedback({ correct: false, card: current, given: "Don't know" })
+                      setFeedback({ correct: false, card: current, given: "Don't know", hinted: false })
                     }
                   >
                     Don't know?
@@ -374,11 +421,11 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
           {feedback ? (
             <div className="mt-5 rounded-2xl p-4" style={{ background: 'var(--bg)' }}>
               <p className="font-bold" style={{ color: feedback.correct ? 'var(--know)' : 'var(--danger)' }}>
-                {feedback.correct ? 'Correct' : 'Not quite'}
+                {feedback.correct ? (feedback.hinted ? 'Correct with hint' : 'Correct') : 'Not quite'}
               </p>
-              {!feedback.correct && questionDirection === 'zh-en' ? (
+              {!feedback.correct ? (
                 <p className="mt-2">
-                  Answer: <strong>{expectedAnswer(feedback.card, 'zh-en')}</strong>
+                  Answer: <strong>{expectedAnswer(feedback.card, questionDirection)}</strong>
                 </p>
               ) : null}
               <div className="feedback-reveal mt-3">
@@ -412,8 +459,8 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       )}
 
       <p className="muted text-sm">
-        Still learning: {remaining.length} · Familiar cards move from Mandarin → English recognition to
-        English → Mandarin written recall.
+        Overdue and due cards are served first, then new cards. Hinted answers and same-session retries
+        keep the current tier.
       </p>
 
       {optionsOpen ? (
@@ -460,11 +507,13 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
             type="button"
             className="btn btn-ghost mt-3"
             onClick={() => {
-              resetLearn()
+              resetReviews()
+              setRetryIds([])
+              setScheduleEpoch((value) => value + 1)
               setOptionsOpen(false)
             }}
           >
-            Reset Learn progress
+            Reset review schedule
           </button>
         </Modal>
       ) : null}

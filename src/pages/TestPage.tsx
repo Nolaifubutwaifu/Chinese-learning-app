@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { StudyPrompt } from '../components/StudyPrompt'
 import { useProgress } from '../context/ProgressContext'
 import { choiceLabel, expectedAnswer, matchesWrittenAnswer, promptFor } from '../lib/answers'
-import { categoriesOf, filterCards, flashcards } from '../lib/cards'
+import { categoriesOf, filterCards, flashcards, normalizeDeckFilter } from '../lib/cards'
 import { buildChoices } from '../lib/distractors'
 import { formatTime, shuffle } from '../lib/shuffle'
-import type { DeckFilter, Flashcard, StudyDirection } from '../types'
+import type { DeckFilter, Flashcard, StudyDirection, TypeFilter } from '../types'
 
 type QuestionType = 'truefalse' | 'choice' | 'matching' | 'written'
 
@@ -109,7 +109,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
     matching: true,
     written: true,
     direction: 'zh-en',
-    filter,
+    filter: normalizeDeckFilter(filter),
   })
   const [questions, setQuestions] = useState<TestQuestion[] | null>(null)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -248,7 +248,7 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
             </select>
           </label>
           <label>
-            Filter
+            Deck
             <select
               className="mt-2"
               value={
@@ -261,25 +261,47 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                 if (value.startsWith('category:')) {
                   setConfig((prev) => ({
                     ...prev,
-                    filter: { kind: 'category', category: value.slice('category:'.length) },
+                    filter: {
+                      kind: 'category',
+                      category: value.slice('category:'.length),
+                      type: prev.filter.type,
+                    },
                   }))
                   return
                 }
                 setConfig((prev) => ({
                   ...prev,
-                  filter: { kind: value as DeckFilter['kind'] },
+                  filter: {
+                    kind: value === 'starred' ? 'starred' : 'all',
+                    type: prev.filter.type,
+                  },
                 }))
               }}
             >
               <option value="all">All</option>
-              <option value="words">Words</option>
-              <option value="phrases">Phrases</option>
               <option value="starred">Starred</option>
               {categoriesOf().map((category) => (
                 <option key={category} value={`category:${category}`}>
                   {category}
                 </option>
               ))}
+            </select>
+          </label>
+          <label>
+            Type
+            <select
+              className="mt-2"
+              value={config.filter.type}
+              onChange={(event) =>
+                setConfig((prev) => ({
+                  ...prev,
+                  filter: { ...prev.filter, type: event.target.value as TypeFilter },
+                }))
+              }
+            >
+              <option value="all">Words and phrases</option>
+              <option value="words">Words</option>
+              <option value="phrases">Phrases</option>
             </select>
           </label>
           {!typesSelected ? (

@@ -2,11 +2,11 @@ import { useProgress } from '../context/ProgressContext'
 import { hanziListClass } from '../lib/hanzi'
 import type { Flashcard } from '../types'
 import { AudioButtons } from './AudioButtons'
-import { MasteryBadge, TypeBadge } from './Badges'
+import { TierBadge, TypeBadge } from './Badges'
 import { StarIcon } from './Icons'
 
 export function TermList({ cards }: { cards: Flashcard[] }) {
-  const { getMastery, isStarred, toggleStar } = useProgress()
+  const { getReview, isStarred, toggleStar } = useProgress()
 
   if (cards.length === 0) {
     return (
@@ -27,7 +27,7 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <TypeBadge type={card.type} />
-              <MasteryBadge status={getMastery(card.id)} />
+              <TierBadge tier={getReview(card.id).tier} />
               <span className="muted text-xs">{card.category}</span>
             </div>
             <p className={`hanzi hanzi-list ${hanziListClass(card.hanzi)}`}>{card.hanzi}</p>

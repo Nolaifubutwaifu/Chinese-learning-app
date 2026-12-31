@@ -1,4 +1,5 @@
-import type { CardType, MasteryStatus } from '../types'
+import { TIER_LABELS } from '../lib/srs'
+import type { CardType, ReviewTier } from '../types'
 
 export function TypeBadge({ type }: { type: CardType }) {
   return (
@@ -14,14 +15,21 @@ export function TypeBadge({ type }: { type: CardType }) {
   )
 }
 
-export function MasteryBadge({ status }: { status: MasteryStatus }) {
-  const label =
-    status === 'mastered' ? 'Mastered' : status === 'still_learning' ? 'Still learning' : 'Not started'
-  const color =
-    status === 'mastered' ? 'var(--know)' : status === 'still_learning' ? 'var(--learn)' : 'var(--muted)'
+const TIER_COLORS: Record<ReviewTier, string> = {
+  new: 'var(--muted)',
+  learning: 'var(--learn)',
+  daily1: 'var(--learn)',
+  daily2: 'var(--learn)',
+  daily3: 'var(--learn)',
+  known: 'var(--pinyin)',
+  strong: 'var(--know)',
+  mastered: 'var(--know)',
+}
+
+export function TierBadge({ tier }: { tier: ReviewTier }) {
   return (
-    <span className="badge" style={{ background: 'var(--surface-2)', color }}>
-      {label}
+    <span className="badge" style={{ background: 'var(--surface-2)', color: TIER_COLORS[tier] }}>
+      {TIER_LABELS[tier]}
     </span>
   )
 }

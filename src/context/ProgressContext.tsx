@@ -7,23 +7,22 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { applyReview, emptyReview, type ReviewInput, type ReviewOptions } from '../lib/srs'
 import { loadProgress, saveProgress } from '../lib/storage'
 import type {
+  CardReview,
   FlashcardOptions,
-  LearnLevel,
   LearnOptions,
-  MasteryStatus,
   ProgressState,
 } from '../types'
 
 interface ProgressContextValue extends ProgressState {
   toggleStar: (id: string) => void
   isStarred: (id: string) => boolean
-  setMastery: (id: string, status: MasteryStatus) => void
-  getMastery: (id: string) => MasteryStatus
-  setLearnLevel: (id: string, level: LearnLevel) => void
-  getLearnLevel: (id: string) => LearnLevel
-  resetLearn: () => void
+  getReview: (id: string) => CardReview
+  applyCardReview: (id: string, input: ReviewInput, options?: ReviewOptions) => CardReview
+  restoreReview: (id: string, previous: CardReview | undefined) => void
+  resetReviews: () => void
   setMatchBest: (ms: number) => boolean
   setTheme: (theme: 'dark' | 'light') => void
   toggleTheme: () => void
@@ -52,34 +51,34 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const isStarred = useCallback((id: string) => state.starred.includes(id), [state.starred])
 
-  const setMastery = useCallback((id: string, status: MasteryStatus) => {
-    setState((prev) => ({ ...prev, mastery: { ...prev.mastery, [id]: status } }))
-  }, [])
-
-  const getMastery = useCallback(
-    (id: string) => state.mastery[id] ?? 'not_started',
-    [state.mastery],
+  const getReview = useCallback(
+    (id: string) => state.reviews[id] ?? emptyReview(),
+    [state.reviews],
   )
 
-  const setLearnLevel = useCallback((id: string, level: LearnLevel) => {
+  const applyCardReview = useCallback((id: string, input: ReviewInput, options?: ReviewOptions) => {
+    let nextReview = emptyReview()
     setState((prev) => {
-      const mastery: MasteryStatus =
-        level === 'mastered' ? 'mastered' : level === 'familiar' ? 'still_learning' : prev.mastery[id] ?? 'not_started'
+      nextReview = applyReview(prev.reviews[id], input, options)
       return {
         ...prev,
-        learn: { ...prev.learn, [id]: level },
-        mastery: { ...prev.mastery, [id]: mastery },
+        reviews: { ...prev.reviews, [id]: nextReview },
       }
+    })
+    return nextReview
+  }, [])
+
+  const restoreReview = useCallback((id: string, previous: CardReview | undefined) => {
+    setState((prev) => {
+      const reviews = { ...prev.reviews }
+      if (previous) reviews[id] = previous
+      else delete reviews[id]
+      return { ...prev, reviews }
     })
   }, [])
 
-  const getLearnLevel = useCallback(
-    (id: string) => state.learn[id] ?? 'unseen',
-    [state.learn],
-  )
-
-  const resetLearn = useCallback(() => {
-    setState((prev) => ({ ...prev, learn: {} }))
+  const resetReviews = useCallback(() => {
+    setState((prev) => ({ ...prev, reviews: {} }))
   }, [])
 
   const setMatchBest = useCallback((ms: number) => {
@@ -121,11 +120,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       ...state,
       toggleStar,
       isStarred,
-      setMastery,
-      getMastery,
-      setLearnLevel,
-      getLearnLevel,
-      resetLearn,
+      getReview,
+      applyCardReview,
+      restoreReview,
+      resetReviews,
       setMatchBest,
       setTheme,
       toggleTheme,
@@ -136,11 +134,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       state,
       toggleStar,
       isStarred,
-      setMastery,
-      getMastery,
-      setLearnLevel,
-      getLearnLevel,
-      resetLearn,
+      getReview,
+      applyCardReview,
+      restoreReview,
+      resetReviews,
       setMatchBest,
       setTheme,
       toggleTheme,

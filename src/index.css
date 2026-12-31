@@ -83,6 +83,11 @@ textarea {
   padding-top: 0.15rem;
 }
 
+.review-stats {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #4255ff 10%, var(--surface)), var(--surface));
+}
+
 .study-card {
   padding: 1.15rem 1.15rem 1.25rem;
 }

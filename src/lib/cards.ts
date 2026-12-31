@@ -1,11 +1,13 @@
 import raw from '../data/flashcards.json'
-import type { DeckFilter, Flashcard } from '../types'
+import type { DeckFilter, Flashcard, TypeFilter } from '../types'
 
 export const flashcards = raw as Flashcard[]
 
 export const SET_TITLE = 'Mandarin Essentials'
 export const SET_DESCRIPTION =
   'Everyday phrases and the words that build them — greetings, ordering, travel, and prices.'
+
+export const defaultDeckFilter: DeckFilter = { kind: 'all', type: 'all' }
 
 export function getCardById(id: string): Flashcard | undefined {
   return flashcards.find((card) => card.id === id)
@@ -15,23 +17,23 @@ export function categoriesOf(cards: Flashcard[] = flashcards): string[] {
   return [...new Set(cards.map((card) => card.category))]
 }
 
+export function matchesTypeFilter(card: Flashcard, type: TypeFilter): boolean {
+  if (type === 'words') return card.type === 'word'
+  if (type === 'phrases') return card.type === 'phrase'
+  return true
+}
+
 export function filterCards(
   cards: Flashcard[],
   filter: DeckFilter,
   starred: string[],
 ): Flashcard[] {
-  switch (filter.kind) {
-    case 'words':
-      return cards.filter((card) => card.type === 'word')
-    case 'phrases':
-      return cards.filter((card) => card.type === 'phrase')
-    case 'starred':
-      return cards.filter((card) => starred.includes(card.id))
-    case 'category':
-      return cards.filter((card) => card.category === filter.category)
-    default:
-      return cards
-  }
+  return cards.filter((card) => {
+    if (!matchesTypeFilter(card, filter.type ?? 'all')) return false
+    if (filter.kind === 'starred' && !starred.includes(card.id)) return false
+    if (filter.kind === 'category' && card.category !== filter.category) return false
+    return true
+  })
 }
 
 export function relatedCards(card: Flashcard): Flashcard[] {
@@ -45,4 +47,18 @@ export function relatedCards(card: Flashcard): Flashcard[] {
     return phrase ? [phrase] : []
   }
   return []
+}
+
+export function normalizeDeckFilter(value: unknown): DeckFilter {
+  if (typeof value !== 'object' || value === null) return { ...defaultDeckFilter }
+  const record = value as Record<string, unknown>
+  const type: TypeFilter =
+    record.type === 'words' || record.type === 'phrases' ? record.type : 'all'
+  if (record.kind === 'words') return { kind: 'all', type: 'words' }
+  if (record.kind === 'phrases') return { kind: 'all', type: 'phrases' }
+  if (record.kind === 'starred') return { kind: 'starred', type }
+  if (record.kind === 'category' && typeof record.category === 'string') {
+    return { kind: 'category', category: record.category, type }
+  }
+  return { kind: 'all', type }
 }
