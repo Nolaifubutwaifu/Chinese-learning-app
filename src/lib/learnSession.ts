@@ -53,6 +53,15 @@ export function nextNewBatch(
   return [...shuffle(unfinished), ...nextFresh].slice(0, Math.max(batchSize, unfinished.length))
 }
 
+export function nextDueBatch(
+  dueItems: LearnItem[],
+  completedKeys: string[],
+  batchSize: number = NEW_BATCH_SIZE,
+): LearnItem[] {
+  const completed = new Set(completedKeys)
+  return dueItems.filter((item) => !completed.has(itemKey(item))).slice(0, batchSize)
+}
+
 export function batchGraduated(cardIds: string[], streaks: Record<string, number>): boolean {
   return cardIds.length > 0 && cardIds.every((id) => (streaks[id] ?? 0) >= 2)
 }
@@ -61,25 +70,43 @@ export function nextBatchStreak(current: number, correct: boolean): number {
   return correct ? current + 1 : 0
 }
 
+function avoidImmediateRepeat<T>(
+  ordered: T[],
+  previousKey: string | undefined,
+  keyOf: (item: T) => string,
+): T[] {
+  if (!previousKey || ordered.length <= 1 || keyOf(ordered[0] as T) !== previousKey) {
+    return ordered
+  }
+  const swapWith = ordered.findIndex((item) => keyOf(item) !== previousKey)
+  if (swapWith > 0) {
+    const first = ordered[0]
+    const other = ordered[swapWith]
+    if (first && other) {
+      ordered[0] = other
+      ordered[swapWith] = first
+    }
+  }
+  return ordered
+}
+
 export function cycleBatchQueue(
   batch: Flashcard[],
   streaks: Record<string, number>,
   previousId?: string,
 ): LearnItem[] {
   const pending = batch.filter((card) => (streaks[card.id] ?? 0) < 2)
-  const ordered = shuffle(pending)
-  if (previousId && ordered.length > 1 && ordered[0]?.id === previousId) {
-    const swapWith = ordered.findIndex((card) => card.id !== previousId)
-    if (swapWith > 0) {
-      const first = ordered[0]
-      const other = ordered[swapWith]
-      if (first && other) {
-        ordered[0] = other
-        ordered[swapWith] = first
-      }
-    }
-  }
+  const ordered = avoidImmediateRepeat(shuffle(pending), previousId, (card) => card.id)
   return ordered.map((card) => ({ card, track: 'pinyin' as const }))
+}
+
+export function cycleDueBatchQueue(
+  batch: LearnItem[],
+  streaks: Record<string, number>,
+  previousKey?: string,
+): LearnItem[] {
+  const pending = batch.filter((item) => (streaks[itemKey(item)] ?? 0) < 2)
+  return avoidImmediateRepeat(shuffle(pending), previousKey, itemKey)
 }
 
 export function practiceWeight(

@@ -22,7 +22,7 @@ import type { DeckFilter } from '../types'
 
 const modes = [
   { to: '/flashcards', title: 'Flashcards', blurb: 'Flip, swipe, and self-check cards against the review schedule.', icon: CardsIcon },
-  { to: '/learn', title: 'Learn', blurb: 'Due reviews first, then new-word batches, then keep practising.', icon: LearnIcon },
+  { to: '/learn', title: 'Learn', blurb: 'Due reviews and new words in batches, then keep practising.', icon: LearnIcon },
   { to: '/test', title: 'Test', blurb: 'A practice exam with mixed question types.', icon: TestIcon },
   { to: '/match', title: 'Match', blurb: 'Race the clock to pair Mandarin and English.', icon: MatchIcon },
 ]

@@ -18,12 +18,14 @@ import { filterCards, flashcards } from '../lib/cards'
 import { withoutSnoozed } from '../lib/snooze'
 import { hanziPromptClass } from '../lib/hanzi'
 import { buildChoices } from '../lib/distractors'
-import { countNewToday, normalizeDailyLearn } from '../lib/learnDay'
+import { countNewToday, NEW_BATCH_SIZE, normalizeDailyLearn } from '../lib/learnDay'
 import {
   batchGraduated,
   cycleBatchQueue,
+  cycleDueBatchQueue,
   itemKey,
   nextBatchStreak,
+  nextDueBatch,
   nextNewBatch,
   pickPracticeItem,
   selectDueItems,
@@ -82,8 +84,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   )
 
   const [phase, setPhase] = useState<LearnPhase>('due')
-  const [queue, setQueue] = useState<LearnItem[]>([])
   const [batch, setBatch] = useState<Flashcard[]>([])
+  const [dueBatch, setDueBatch] = useState<LearnItem[]>([])
+  const [sessionDueItems, setSessionDueItems] = useState<LearnItem[]>([])
+  const [completedDueKeys, setCompletedDueKeys] = useState<string[]>([])
   const [streaks, setStreaks] = useState<Record<string, number>>({})
   const [reviewedInBatch, setReviewedInBatch] = useState<string[]>([])
   const [current, setCurrent] = useState<LearnItem | null>(null)
@@ -167,7 +171,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     const next = pickPracticeItem(items, (id) => getReview(id), today.missedIds, previousId)
     setPhase('practice')
     setBatch([])
-    setQueue([])
+    setDueBatch([])
     setCaughtUp(!next)
     present(next, cards)
   }
@@ -195,9 +199,30 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     const nextQueue = cycleBatchQueue(nextBatch, {})
     setPhase('batch')
     setBatch(nextBatch)
+    setDueBatch([])
     setStreaks({})
     setReviewedInBatch([])
-    setQueue(nextQueue)
+    setCaughtUp(false)
+    present(nextQueue[0] ?? null, cards)
+  }
+
+  const startDueBatch = (
+    cards: Flashcard[],
+    dueItems: LearnItem[],
+    doneKeys: string[],
+  ) => {
+    const nextBatch = nextDueBatch(dueItems, doneKeys)
+    if (nextBatch.length === 0) {
+      startBatchOrPractice(cards)
+      return
+    }
+    const nextQueue = cycleDueBatchQueue(nextBatch, {})
+    setPhase('due')
+    setDueBatch(nextBatch)
+    setBatch([])
+    setStreaks({})
+    setReviewedInBatch([])
+    setRetryIds([])
     setCaughtUp(false)
     present(nextQueue[0] ?? null, cards)
   }
@@ -208,12 +233,10 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     setFeedback(null)
     setTyped('')
     setGraduatedIds([])
+    setSessionDueItems(dueItems)
+    setCompletedDueKeys([])
     if (dueItems.length > 0) {
-      setPhase('due')
-      setBatch([])
-      setQueue(dueItems)
-      setCaughtUp(false)
-      present(dueItems[0] ?? null, cards)
+      startDueBatch(cards, dueItems, [])
       return
     }
     startBatchOrPractice(cards, introducedRef.current, [])
@@ -223,25 +246,28 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     if (filteredPool.length === 0) return
     startSession(withoutSnoozed(filteredPool, snoozedUntil))
     setSessionReady(true)
-    // Restart when filters or options change. Mid-session snoozes update the queue locally.
+    // Restart when filters or options change. Mid-session snoozes update the batch locally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredPool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written, scheduleEpoch])
 
   const advanceDue = (item: LearnItem, correct: boolean) => {
+    const key = itemKey(item)
     if (!correct) {
-      setRetryIds((prev) => (prev.includes(itemKey(item)) ? prev : [...prev, itemKey(item)]))
-      const rest = [...queue.filter((entry) => itemKey(entry) !== itemKey(item)), item]
-      setQueue(rest)
-      present(rest[0] ?? null, pool)
+      setRetryIds((prev) => (prev.includes(key) ? prev : [...prev, key]))
+    }
+    const nextStreaks = {
+      ...streaks,
+      [key]: nextBatchStreak(streaks[key] ?? 0, correct),
+    }
+    setStreaks(nextStreaks)
+    if (batchGraduated(dueBatch.map(itemKey), nextStreaks)) {
+      const done = [...completedDueKeys, ...dueBatch.map(itemKey)]
+      setCompletedDueKeys(done)
+      startDueBatch(pool, sessionDueItems, done)
       return
     }
-    const rest = queue.filter((entry) => itemKey(entry) !== itemKey(item))
-    setQueue(rest)
-    if (rest.length === 0) {
-      startBatchOrPractice(pool)
-      return
-    }
-    present(rest[0] ?? null, pool)
+    const nextQueue = cycleDueBatchQueue(dueBatch, nextStreaks, key)
+    present(nextQueue[0] ?? null, pool)
   }
 
   const advanceBatch = (item: LearnItem, correct: boolean) => {
@@ -261,7 +287,6 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       return
     }
     const nextQueue = cycleBatchQueue(batch, nextStreaks, item.card.id)
-    setQueue(nextQueue)
     present(nextQueue[0] ?? null, pool)
   }
 
@@ -278,7 +303,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     const practiceOnly =
       phase === 'batch'
         ? reviewedInBatch.includes(item.card.id)
-        : retryIds.includes(itemKey(item))
+        : reviewedInBatch.includes(itemKey(item))
     const writtenEnZh = item.track === 'pinyin' && kind === 'written' && questionDirection === 'en-zh'
     const input = {
       correct,
@@ -291,8 +316,9 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     }
     const reviewNow = new Date()
     applyCardReview(item.card.id, input, { writtenEnabled, now: reviewNow })
-    if (phase === 'batch' && !reviewedInBatch.includes(item.card.id)) {
-      setReviewedInBatch((prev) => [...prev, item.card.id])
+    const reviewedKey = phase === 'batch' ? item.card.id : itemKey(item)
+    if ((phase === 'batch' || phase === 'due') && !reviewedInBatch.includes(reviewedKey)) {
+      setReviewedInBatch((prev) => [...prev, reviewedKey])
     }
 
     if (phase === 'batch') {
@@ -352,17 +378,29 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         return
       }
       const nextQueue = cycleBatchQueue(nextBatch, streaks, current.card.id)
-      setQueue(nextQueue)
       present(nextQueue[0] ?? null, nextPool)
       return
     }
-    const rest = queue.filter((entry) => entry.card.id !== current.card.id)
-    setQueue(rest)
-    if (rest.length === 0) {
-      startBatchOrPractice(nextPool)
+    const nextDueItems = sessionDueItems.filter((entry) => entry.card.id !== current.card.id)
+    const nextDueBatchItems = dueBatch.filter((entry) => entry.card.id !== current.card.id)
+    setSessionDueItems(nextDueItems)
+    setDueBatch(nextDueBatchItems)
+    if (
+      nextDueBatchItems.length === 0 ||
+      batchGraduated(nextDueBatchItems.map(itemKey), streaks)
+    ) {
+      const done = [
+        ...completedDueKeys,
+        ...nextDueBatchItems
+          .filter((entry) => (streaks[itemKey(entry)] ?? 0) >= 2)
+          .map(itemKey),
+      ]
+      setCompletedDueKeys(done)
+      startDueBatch(nextPool, nextDueItems, done)
       return
     }
-    present(rest[0] ?? null, nextPool)
+    const nextQueue = cycleDueBatchQueue(nextDueBatchItems, streaks, itemKey(current))
+    present(nextQueue[0] ?? null, nextPool)
   }
 
   useEffect(() => {
@@ -430,8 +468,18 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
         : `${currentCard.english} · ${currentCard.pinyin}`
       : expectedAnswer(currentCard, questionDirection)
     : ''
+  const dueBatchNumber =
+    sessionDueItems.length === 0
+      ? 0
+      : Math.floor(completedDueKeys.length / NEW_BATCH_SIZE) + (phase === 'due' ? 1 : 0)
+  const dueBatchTotal = Math.max(1, Math.ceil(sessionDueItems.length / NEW_BATCH_SIZE))
+  const dueBatchRemaining = dueBatch.filter((item) => (streaks[itemKey(item)] ?? 0) < 2).length
   const phaseLabel =
-    phase === 'due' ? 'Due reviews' : phase === 'batch' ? 'New-word batch' : 'Keep practising'
+    phase === 'due'
+      ? `Review batch ${dueBatchNumber}/${dueBatchTotal}`
+      : phase === 'batch'
+        ? 'New-word batch'
+        : 'Keep practising'
 
   return (
     <div className="page-main mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
@@ -445,18 +493,24 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       </div>
 
       <div className="learn-progress">
-        <div className="mb-2 flex justify-between gap-3 text-sm">
+        <div className="mb-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
           <span className="muted">{phaseLabel}</span>
           <span className="tabular-nums">
-            {pinyinDue} pinyin due · {characterDue} character due · New today: {newToday}/
-            {learnOptions.dailyNewLimit}
+            {phase === 'due'
+              ? `${dueBatchRemaining} left in batch · ${completedDueKeys.length}/${sessionDueItems.length} reviews`
+              : `${pinyinDue} pinyin due · ${characterDue} character due · New today: ${newToday}/${learnOptions.dailyNewLimit}`}
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
           <div
             className="h-full bg-[#4255ff]"
             style={{
-              width: `${Math.min(100, (newToday / Math.max(learnOptions.dailyNewLimit, 1)) * 100)}%`,
+              width: `${Math.min(
+                100,
+                phase === 'due'
+                  ? (completedDueKeys.length / Math.max(sessionDueItems.length, 1)) * 100
+                  : (newToday / Math.max(learnOptions.dailyNewLimit, 1)) * 100,
+              )}%`,
             }}
           />
         </div>
@@ -651,7 +705,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
           ? 'Keep practising mixes today\'s words with reviews that are not due. These answers do not change tiers, due dates, or counts.'
           : phase === 'batch'
             ? 'Each new word stays in this batch until you answer it correctly twice in a row. Extra repeats do not promote it again today.'
-            : 'Due pinyin and character reviews come first. A miss only affects the track you just practiced.'}
+            : 'Due reviews come in batches of about 8. Each word stays in this batch until you answer it correctly twice in a row. Extra repeats do not change the schedule again today.'}
       </p>
 
       {optionsOpen ? (
