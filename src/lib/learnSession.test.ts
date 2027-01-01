@@ -4,7 +4,9 @@ import { emptyProgress, unlockCharacterReview } from './srs'
 import {
   batchGraduated,
   cycleBatchQueue,
+  cycleDueBatchQueue,
   nextBatchStreak,
+  nextDueBatch,
   nextNewBatch,
   pickPracticeItem,
   selectDueItems,
@@ -75,6 +77,35 @@ describe('learn batches and practice', () => {
     expect(batchGraduated(['a', 'b'], { a: 2, b: 2 })).toBe(true)
     const queue = cycleBatchQueue([card('a'), card('b')], { a: 2, b: 0 }, 'a')
     expect(queue.map((item) => item.card.id)).toEqual(['b'])
+  })
+
+  it('splits due reviews into the same batch size as new words and keeps missed items in the batch', () => {
+    const dueItems = Array.from({ length: 10 }, (_, index) => ({
+      card: card(`due-${index + 1}`),
+      track: 'pinyin' as const,
+    }))
+    const firstBatch = nextDueBatch(dueItems, [], 8)
+    expect(firstBatch.map((item) => item.card.id)).toEqual([
+      'due-1',
+      'due-2',
+      'due-3',
+      'due-4',
+      'due-5',
+      'due-6',
+      'due-7',
+      'due-8',
+    ])
+    const remaining = nextDueBatch(
+      dueItems,
+      firstBatch.map((item) => `${item.card.id}:${item.track}`),
+      8,
+    )
+    expect(remaining.map((item) => item.card.id)).toEqual(['due-9', 'due-10'])
+
+    const streaks = { 'due-1:pinyin': 2, 'due-2:pinyin': 0 }
+    expect(batchGraduated(['due-1:pinyin', 'due-2:pinyin'], streaks)).toBe(false)
+    const queue = cycleDueBatchQueue(firstBatch.slice(0, 2), streaks, 'due-1:pinyin')
+    expect(queue.map((item) => `${item.card.id}:${item.track}`)).toEqual(['due-2:pinyin'])
   })
 
   it('builds a practice mix of today and not-yet-due reviews, skipping the previous word', () => {

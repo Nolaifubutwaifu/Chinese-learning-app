@@ -7,7 +7,7 @@ HSK 1–3 vocabulary follows the November 2025 HSK exam syllabus (in force July 
 ## Study modes
 
 - **Flashcards** — 3D flip, swipe sorting, Track Progress, shuffle, auto-play, and keyboard shortcuts
-- **Learn** — due reviews first, then new words in batches of about 8 up to a daily limit (default 50), then a keep-practising loop that does not change SRS progress
+- **Learn** — due reviews first in batches of about 8, then new words in batches of about 8 up to a daily limit (default 50), then a keep-practising loop that does not change SRS progress. Each batch repeats until every word is answered correctly twice in a row.
 - **Test** — configurable practice exam with True/False, Multiple Choice, Matching, and Written questions
 - **Match** — timed 12-tile matching game with a 1 second miss penalty
 - **Not now** — snooze a word for 30 days from Home or any study card. Snoozed words keep their review progress, stay out of due/new queues and study modes, and can be brought back from the Home Snoozed list.
