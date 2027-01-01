@@ -474,6 +474,8 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
       : Math.floor(completedDueKeys.length / NEW_BATCH_SIZE) + (phase === 'due' ? 1 : 0)
   const dueBatchTotal = Math.max(1, Math.ceil(sessionDueItems.length / NEW_BATCH_SIZE))
   const dueBatchRemaining = dueBatch.filter((item) => (streaks[itemKey(item)] ?? 0) < 2).length
+  const dueReviewsDone =
+    completedDueKeys.length + dueBatch.filter((item) => (streaks[itemKey(item)] ?? 0) >= 2).length
   const phaseLabel =
     phase === 'due'
       ? `Review batch ${dueBatchNumber}/${dueBatchTotal}`
@@ -497,7 +499,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
           <span className="muted">{phaseLabel}</span>
           <span className="tabular-nums">
             {phase === 'due'
-              ? `${dueBatchRemaining} left in batch · ${completedDueKeys.length}/${sessionDueItems.length} reviews`
+              ? `${dueBatchRemaining} left in batch · ${dueReviewsDone}/${sessionDueItems.length} reviews`
               : `${pinyinDue} pinyin due · ${characterDue} character due · New today: ${newToday}/${learnOptions.dailyNewLimit}`}
           </span>
         </div>
@@ -508,7 +510,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
               width: `${Math.min(
                 100,
                 phase === 'due'
-                  ? (completedDueKeys.length / Math.max(sessionDueItems.length, 1)) * 100
+                  ? (dueReviewsDone / Math.max(sessionDueItems.length, 1)) * 100
                   : (newToday / Math.max(learnOptions.dailyNewLimit, 1)) * 100,
               )}%`,
             }}
