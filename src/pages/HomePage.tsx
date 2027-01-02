@@ -4,6 +4,7 @@ import { FlipCard } from '../components/FlipCard'
 import { CardsIcon, LearnIcon, MatchIcon, TestIcon } from '../components/Icons'
 import { NotNowButton } from '../components/NotNowButton'
 import { SnoozedList } from '../components/SnoozedList'
+import { KnowWordControls } from '../components/KnowWordControls'
 import { TermList } from '../components/TermList'
 import { useProgress } from '../context/ProgressContext'
 import { SET_DESCRIPTION, SET_TITLE, filterCards, flashcards } from '../lib/cards'
@@ -35,6 +36,7 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
   const snoozed = useMemo(() => snoozedCards(filtered, snoozedUntil, now), [filtered, snoozedUntil, now])
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const current = cards[Math.min(index, Math.max(cards.length - 1, 0))]
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
               {snoozed.length > 0 ? ` · ${snoozed.length} snoozed` : ''}
             </p>
             <p className="mt-2 text-lg font-bold tabular-nums">
-              New today: {newToday}/{learnOptions.dailyNewLimit}
+              {tierCounts.new} new · New today: {newToday}/{learnOptions.dailyNewLimit}
             </p>
           </div>
           <Link to="/learn" className="btn btn-primary no-underline">
@@ -163,11 +165,20 @@ export function HomePage({ filter }: { filter: DeckFilter }) {
       </section>
 
       <section>
-        <div className="mb-4 flex items-end justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-2xl font-bold">Terms in this set</h2>
           <span className="muted text-sm">{cards.length} shown</span>
         </div>
-        <TermList cards={cards} />
+        <div className="mb-4">
+          <KnowWordControls cards={cards} selectedIds={selectedIds} onSelectedIdsChange={setSelectedIds} />
+        </div>
+        <TermList
+          cards={cards}
+          selectedIds={selectedIds}
+          onToggleSelected={(id) =>
+            setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+          }
+        />
       </section>
 
       <SnoozedList cards={snoozed} />

@@ -65,11 +65,35 @@ export function matchesMandarinAnswer(input: string, card: Flashcard): boolean {
   return Boolean(typed) && typed === expected
 }
 
-function englishVariants(english: string): string[] {
-  return english
-    .split(/[/|,]/)
-    .map((part) => normalizeAnswer(part))
+function stripEnglishFillers(value: string): string {
+  return value
+    .replace(/^(to|a|an|the)\s+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function englishVariants(english: string): string[] {
+  const parts = english
+    .split(/[/|,;]/)
+    .map((part) => normalizeAnswer(part.replace(/\([^)]*\)/g, ' ')))
     .filter(Boolean)
+  const variants = new Set<string>()
+  for (const part of parts) {
+    variants.add(part)
+    const stripped = stripEnglishFillers(part)
+    if (stripped) variants.add(stripped)
+  }
+  const whole = normalizeAnswer(english.replace(/\([^)]*\)/g, ' '))
+  if (whole) {
+    variants.add(whole)
+    const strippedWhole = stripEnglishFillers(whole)
+    if (strippedWhole) variants.add(strippedWhole)
+  }
+  return [...variants]
+}
+
+export function englishChoiceKeys(english: string): string[] {
+  return englishVariants(english).map((variant) => variant.replace(/\s+/g, ''))
 }
 
 export function promptFor(card: Flashcard, direction: StudyDirection): string {
@@ -83,8 +107,11 @@ export function expectedAnswer(card: Flashcard, direction: StudyDirection): stri
 export function matchesEnglishAnswer(input: string, card: Flashcard): boolean {
   const normalized = normalizeAnswer(input)
   if (!normalized) return false
+  const typed = new Set(
+    [normalized, stripEnglishFillers(normalized), normalized.replace(/\s+/g, '')].filter(Boolean),
+  )
   const variants = englishVariants(card.english)
-  if (variants.includes(normalized) || normalizeAnswer(card.english) === normalized) {
+  if (variants.some((variant) => typed.has(variant) || typed.has(variant.replace(/\s+/g, '')))) {
     return true
   }
   return variants.some((variant) => variant.replace(/\s+/g, '') === normalized.replace(/\s+/g, ''))

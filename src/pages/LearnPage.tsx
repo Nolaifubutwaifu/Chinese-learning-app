@@ -19,6 +19,7 @@ import { withoutSnoozed } from '../lib/snooze'
 import { hanziPromptClass } from '../lib/hanzi'
 import { buildChoices } from '../lib/distractors'
 import { countNewToday, NEW_BATCH_SIZE, normalizeDailyLearn } from '../lib/learnDay'
+import { chooseLearnQuestion, missRetryKey, type QuestionKind } from '../lib/learnQuestion'
 import {
   batchGraduated,
   cycleBatchQueue,
@@ -33,21 +34,25 @@ import {
   type LearnItem,
 } from '../lib/learnSession'
 import {
+  clearLearnSession,
+  filterStorageKey,
+  loadLearnSession,
+  saveLearnSession,
+  type StoredLearnSession,
+} from '../lib/learnSessionStore'
+import {
   characterTierLabel,
   isCharacterDue,
   isDue,
-  nextCharacterExercise,
   tierLabel,
 } from '../lib/srs'
 import type {
   CharacterExercise,
   DeckFilter,
   Flashcard,
-  ReviewTier,
   StudyDirection,
 } from '../types'
 
-type QuestionKind = 'choice' | 'written'
 type LearnPhase = 'due' | 'batch' | 'practice'
 
 interface Feedback {
@@ -55,6 +60,14 @@ interface Feedback {
   item: LearnItem
   given: string
   hinted: boolean
+}
+
+function parseItemKey(key: string): { id: string; track: LearnItem['track'] } | null {
+  const split = key.lastIndexOf(':')
+  if (split <= 0) return null
+  const track = key.slice(split + 1)
+  if (track !== 'pinyin' && track !== 'characters') return null
+  return { id: key.slice(0, split), track }
 }
 
 export function LearnPage({ filter }: { filter: DeckFilter }) {
@@ -101,11 +114,14 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [sessionReady, setSessionReady] = useState(false)
   const [retryIds, setRetryIds] = useState<string[]>([])
+  const [missRetryKeys, setMissRetryKeys] = useState<string[]>([])
+  const [currentWasRetry, setCurrentWasRetry] = useState(false)
   const [scheduleEpoch, setScheduleEpoch] = useState(0)
   const [graduatedIds, setGraduatedIds] = useState<string[]>([])
   const [caughtUp, setCaughtUp] = useState(false)
   const introducedRef = useRef<string[]>(normalizeDailyLearn(dailyLearn).introducedIds)
   const introducedDayRef = useRef(normalizeDailyLearn(dailyLearn).day)
+  const missRetryRef = useRef<string[]>([])
 
   const writtenEnabled = learnOptions.written || !learnOptions.multipleChoice
   const now = new Date()
@@ -122,46 +138,31 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     return review.tier !== 'new' && isDue(review, now)
   }).length
   const characterDue = pool.filter((card) => isCharacterDue(getReview(card.id).characters, now)).length
+  const sessionFilterKey = filterStorageKey(filter, learnOptions.starredOnly)
 
-  const needsWrittenRecall = (tier: ReviewTier, cardId: string): boolean => {
-    if (!writtenEnabled) return false
-    if (tier === 'strong') return true
-    if (tier === 'daily3' && !getReview(cardId).pinyin.hadWrittenEnZh) return true
-    return false
-  }
-
-  const directionForCard = (card: Flashcard): StudyDirection => {
-    const review = getReview(card.id).pinyin
-    if (needsWrittenRecall(review.tier, card.id)) return 'en-zh'
-    if (learnOptions.direction === 'en-zh') return 'en-zh'
-    return review.tier === 'new' ? 'zh-en' : 'en-zh'
-  }
-
-  const present = (item: LearnItem | null, sourcePool: Flashcard[]) => {
+  const present = (item: LearnItem | null, sourcePool: Flashcard[], retryKeys = missRetryRef.current) => {
     setCurrent(item)
     setTyped('')
     setHintOpen(false)
     setFeedback(null)
-    if (!item) return
-
-    if (item.track === 'characters') {
-      const exercise = nextCharacterExercise(getReview(item.card.id).characters)
-      setCharacterExercise(exercise)
-      setKind('written')
-      setQuestionDirection(exercise === 'production' ? 'en-zh' : 'zh-en')
+    if (!item) {
+      setCurrentWasRetry(false)
       return
     }
 
-    const review = getReview(item.card.id).pinyin
-    const direction = directionForCard(item.card)
-    const choiceEnabled = learnOptions.multipleChoice || !learnOptions.written
-    const forceWritten = needsWrittenRecall(review.tier, item.card.id)
-    const useWritten = forceWritten || (writtenEnabled && (!choiceEnabled || review.tier !== 'new'))
-    const nextKind: QuestionKind = useWritten ? 'written' : 'choice'
-    setQuestionDirection(direction)
-    setKind(nextKind)
-    if (nextKind === 'choice') {
-      setChoices(buildChoices(item.card, sourcePool, direction))
+    const retry = retryKeys.includes(missRetryKey(item.card.id, item.track))
+    setCurrentWasRetry(retry)
+    const question = chooseLearnQuestion({
+      track: item.track,
+      progress: getReview(item.card.id),
+      options: learnOptions,
+      missRetry: retry,
+    })
+    setCharacterExercise(question.characterExercise)
+    setQuestionDirection(question.direction)
+    setKind(question.kind)
+    if (question.kind === 'choice') {
+      setChoices(buildChoices(item.card, sourcePool, question.direction))
     }
   }
 
@@ -235,6 +236,8 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     setGraduatedIds([])
     setSessionDueItems(dueItems)
     setCompletedDueKeys([])
+    missRetryRef.current = []
+    setMissRetryKeys([])
     if (dueItems.length > 0) {
       startDueBatch(cards, dueItems, [])
       return
@@ -242,13 +245,109 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
     startBatchOrPractice(cards, introducedRef.current, [])
   }
 
+  const restoreSession = (cards: Flashcard[], saved: StoredLearnSession) => {
+    const byId = new Map(cards.map((card) => [card.id, card]))
+    const resolveItem = (key: string): LearnItem | null => {
+      const parsed = parseItemKey(key)
+      if (!parsed) return null
+      const card = byId.get(parsed.id)
+      return card ? { card, track: parsed.track } : null
+    }
+    const dueItems = saved.sessionDueKeys.map(resolveItem).filter((item): item is LearnItem => Boolean(item))
+    const nextDueBatch = saved.dueBatchKeys.map(resolveItem).filter((item): item is LearnItem => Boolean(item))
+    const nextBatch = saved.batchIds.map((id) => byId.get(id)).filter((card): card is Flashcard => Boolean(card))
+    missRetryRef.current = saved.missRetryKeys
+    setMissRetryKeys(saved.missRetryKeys)
+    setRetryIds(saved.retryIds)
+    setStreaks(saved.streaks)
+    setReviewedInBatch(saved.reviewedInBatch)
+    setGraduatedIds(saved.graduatedIds)
+    setCompletedDueKeys(saved.completedDueKeys)
+    setSessionDueItems(dueItems)
+    setCaughtUp(saved.caughtUp)
+    setPhase(saved.phase)
+    setBatch(nextBatch)
+    setDueBatch(nextDueBatch)
+    const currentItem = saved.currentKey
+      ? resolveItem(saved.currentKey) ?? (byId.get(saved.currentKey) ? { card: byId.get(saved.currentKey)!, track: 'pinyin' as const } : null)
+      : null
+    if (saved.caughtUp || !currentItem) {
+      if (saved.phase === 'practice') startPractice(cards)
+      else if (saved.phase === 'batch' && nextBatch.length > 0) {
+        const queue = cycleBatchQueue(nextBatch, saved.streaks)
+        present(queue[0] ?? null, cards, saved.missRetryKeys)
+      } else if (dueItems.length > 0) {
+        startDueBatch(cards, dueItems, saved.completedDueKeys)
+      } else {
+        startBatchOrPractice(cards, introducedRef.current, saved.graduatedIds)
+      }
+      return
+    }
+    present(currentItem, cards, saved.missRetryKeys)
+  }
+
   useEffect(() => {
     if (filteredPool.length === 0) return
-    startSession(withoutSnoozed(filteredPool, snoozedUntil))
+    const cards = withoutSnoozed(filteredPool, snoozedUntil)
+    const saved = loadLearnSession()
+    if (saved && saved.filterKey === sessionFilterKey && (saved.batchIds.length > 0 || saved.dueBatchKeys.length > 0 || saved.phase === 'practice')) {
+      restoreSession(cards, saved)
+    } else {
+      startSession(cards)
+    }
     setSessionReady(true)
     // Restart when filters or options change. Mid-session snoozes update the batch locally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredPool, learnOptions.direction, learnOptions.multipleChoice, learnOptions.written, scheduleEpoch])
+
+  useEffect(() => {
+    if (!sessionReady) return
+    saveLearnSession({
+      day: normalizeDailyLearn(dailyLearn).day,
+      filterKey: sessionFilterKey,
+      phase,
+      batchIds: batch.map((card) => card.id),
+      dueBatchKeys: dueBatch.map(itemKey),
+      sessionDueKeys: sessionDueItems.map(itemKey),
+      completedDueKeys,
+      streaks,
+      reviewedInBatch,
+      graduatedIds,
+      retryIds,
+      missRetryKeys,
+      currentKey: current ? itemKey(current) : null,
+      caughtUp,
+    })
+  }, [
+    sessionReady,
+    dailyLearn,
+    sessionFilterKey,
+    phase,
+    batch,
+    dueBatch,
+    sessionDueItems,
+    completedDueKeys,
+    streaks,
+    reviewedInBatch,
+    graduatedIds,
+    retryIds,
+    missRetryKeys,
+    current,
+    caughtUp,
+  ])
+
+  const updateMissRetry = (item: LearnItem, correct: boolean) => {
+    const key = missRetryKey(item.card.id, item.track)
+    const next = currentWasRetry
+      ? missRetryRef.current.filter((entry) => entry !== key)
+      : correct
+        ? missRetryRef.current.filter((entry) => entry !== key)
+        : missRetryRef.current.includes(key)
+          ? missRetryRef.current
+          : [...missRetryRef.current, key]
+    missRetryRef.current = next
+    setMissRetryKeys(next)
+  }
 
   const advanceDue = (item: LearnItem, correct: boolean) => {
     const key = itemKey(item)
@@ -291,19 +390,25 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   }
 
   const finishOrAdvance = (item: LearnItem, feedbackState: Feedback, override = false) => {
-    const hinted = override || feedbackState.hinted
+    const hinted = override ? false : feedbackState.hinted
     const correct = feedbackState.correct || override
     if (!correct) markMissedToday(item.card.id)
+    updateMissRetry(item, correct)
 
     if (phase === 'practice') {
       startPractice(pool, item.card.id)
       return
     }
 
-    const practiceOnly =
+    const alreadyReviewed =
       phase === 'batch'
         ? reviewedInBatch.includes(item.card.id)
         : reviewedInBatch.includes(itemKey(item))
+    const stillNeedsSchedule =
+      item.track === 'characters'
+        ? isCharacterDue(getReview(item.card.id).characters, new Date())
+        : getReview(item.card.id).pinyin.tier === 'new' || isDue(getReview(item.card.id).pinyin, new Date())
+    const practiceOnly = alreadyReviewed && !stillNeedsSchedule
     const writtenEnZh = item.track === 'pinyin' && kind === 'written' && questionDirection === 'en-zh'
     const input = {
       correct,
@@ -456,14 +561,16 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
   const showingCharacter = current?.track === 'characters'
   const promptText = currentCard
     ? showingCharacter
-      ? characterExercise === 'production'
+      ? characterExercise === 'production' && kind === 'written'
         ? currentCard.english
-        : currentCard.hanzi
+        : questionDirection === 'en-zh'
+          ? currentCard.english
+          : currentCard.hanzi
       : promptFor(currentCard, questionDirection)
     : ''
   const expected = currentCard
     ? showingCharacter
-      ? characterExercise === 'production'
+      ? characterExercise === 'production' && kind === 'written'
         ? currentCard.hanzi
         : `${currentCard.english} · ${currentCard.pinyin}`
       : expectedAnswer(currentCard, questionDirection)
@@ -527,20 +634,19 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                 : retryIds.includes(itemKey(current))
                   ? `Retry · ${showingCharacter ? 'Characters' : 'Pinyin'}`
                   : showingCharacter
-                    ? `${characterExercise === 'production' ? 'Type the characters' : 'Characters · no pinyin'} · ${characterTierLabel(getReview(currentCard.id).characters.tier)}`
+                    ? `${kind === 'choice' ? 'Multiple choice' : characterExercise === 'production' ? 'Type the characters' : 'Characters · no pinyin'} · ${characterTierLabel(getReview(currentCard.id).characters.tier)}`
                     : `${kind === 'choice' ? 'Multiple choice' : 'Written'} · Pinyin · ${tierLabel(getReview(currentCard.id).pinyin.tier)}`
             }
             text={promptText}
-            pinyin={!showingCharacter && questionDirection === 'zh-en' ? currentCard.pinyin : undefined}
-            cardId={currentCard.id}
-            hanzi={currentCard.hanzi}
-            showAudio={!showingCharacter && questionDirection === 'zh-en'}
-            isHanzi={showingCharacter ? characterExercise !== 'production' : questionDirection === 'zh-en'}
-            notes={
-              (showingCharacter ? characterExercise === 'production' : questionDirection === 'en-zh')
-                ? currentCard.notes
+            pinyin={
+              (!showingCharacter && questionDirection === 'zh-en') || (showingCharacter && kind === 'choice')
+                ? currentCard.pinyin
                 : undefined
             }
+            cardId={currentCard.id}
+            hanzi={currentCard.hanzi}
+            showAudio={(!showingCharacter && questionDirection === 'zh-en') || (showingCharacter && questionDirection === 'zh-en')}
+            isHanzi={showingCharacter ? questionDirection !== 'en-zh' && !(characterExercise === 'production' && kind === 'written') : questionDirection === 'zh-en'}
             extra={
               kind === 'written' && !showingCharacter && questionDirection === 'en-zh' && !feedback ? (
                 <div className="recall-hint">
@@ -553,7 +659,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                   </button>
                   {hintOpen ? <p className="muted mt-2 text-sm">{recallHint(currentCard)}</p> : null}
                 </div>
-              ) : showingCharacter && characterExercise === 'production' && !feedback ? (
+              ) : showingCharacter && characterExercise === 'production' && kind === 'written' && !feedback ? (
                 <div className="recall-hint">
                   <button
                     type="button"
@@ -707,7 +813,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
           ? 'Keep practising mixes today\'s words with reviews that are not due. These answers do not change tiers, due dates, or counts.'
           : phase === 'batch'
             ? 'Each new word stays in this batch until you answer it correctly twice in a row. Extra repeats do not promote it again today.'
-            : 'Due reviews come in batches of about 8. Each word stays in this batch until you answer it correctly twice in a row. Extra repeats do not change the schedule again today.'}
+            : 'Due reviews come in batches of 8. Each word stays in this batch until you answer it correctly twice in a row. Extra repeats do not change the schedule again today.'}
       </p>
 
       {optionsOpen ? (
@@ -721,8 +827,8 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
                 setLearnOptions({ direction: event.target.value as StudyDirection })
               }
             >
-              <option value="zh-en">Mandarin → English, then write Mandarin</option>
-              <option value="en-zh">English → Mandarin / Pinyin</option>
+              <option value="zh-en">Mandarin first</option>
+              <option value="en-zh">English first</option>
             </select>
           </label>
           <label className="mb-3 block">
@@ -766,6 +872,7 @@ export function LearnPage({ filter }: { filter: DeckFilter }) {
             className="btn btn-ghost mt-3"
             onClick={() => {
               resetReviews()
+              clearLearnSession()
               setRetryIds([])
               setScheduleEpoch((value) => value + 1)
               setOptionsOpen(false)

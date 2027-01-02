@@ -70,6 +70,17 @@ describe('learn batches and practice', () => {
     expect(batch[0]?.id === 'fresh-a' || batch[0]?.id === 'fresh-b').toBe(true)
   })
 
+  it('caps unfinished new-word batches at 8', () => {
+    const many = Array.from({ length: 12 }, (_, index) => card(`new-${index + 1}`))
+    const batch = nextNewBatch(
+      many,
+      () => emptyProgress(),
+      many.map((item) => item.id),
+      50,
+    )
+    expect(batch).toHaveLength(8)
+  })
+
   it('requires two correct answers in a row before a batch graduates', () => {
     expect(nextBatchStreak(1, false)).toBe(0)
     expect(nextBatchStreak(1, true)).toBe(2)

@@ -10,6 +10,7 @@ import { filterCards, flashcards } from '../lib/cards'
 import { withoutSnoozed } from '../lib/snooze'
 import { playCardAudio } from '../lib/speech'
 import { shuffle } from '../lib/shuffle'
+import { isDue, isNewCard } from '../lib/srs'
 import type { CardProgress, DeckFilter, Flashcard, FrontFace } from '../types'
 
 interface SortAction {
@@ -126,11 +127,15 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
           : still.filter((id) => id !== current.id)
       setKnow(nextKnow)
       setStill(nextStill)
-      applyCardReview(
-        current.id,
-        { correct: result === 'know', source: 'flashcards', track: 'pinyin' },
-        { writtenEnabled: false, now: new Date() },
-      )
+      const review = getReview(current.id).pinyin
+      const now = new Date()
+      if (isNewCard(review) || isDue(review, now)) {
+        applyCardReview(
+          current.id,
+          { correct: result === 'know', source: 'flashcards', track: 'pinyin' },
+          { writtenEnabled: false, now },
+        )
+      }
       if (nextKnow.length + nextStill.length >= deck.length) {
         setRoundDone(true)
         return
@@ -313,6 +318,9 @@ export function FlashcardsPage({ filter }: { filter: DeckFilter }) {
           <span style={{ color: 'var(--learn)' }}>Still learning {still.length}</span>
           <span style={{ color: 'var(--know)' }}>Know {know.length}</span>
         </div>
+      ) : null}
+      {flashcardOptions.trackProgress && current && !isNewCard(getReview(current.id).pinyin) && !isDue(getReview(current.id).pinyin, new Date()) ? (
+        <p className="muted text-center text-sm">This card is not due yet. Sorting it here will not change the review schedule.</p>
       ) : null}
 
       {current ? (

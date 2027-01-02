@@ -50,7 +50,7 @@ export function nextNewBatch(
   const remaining = remainingNewQuota(introducedIds.length, dailyNewLimit)
   const fresh = selectNewCards(cards, getProgress).filter((card) => !introduced.has(card.id))
   const nextFresh = remaining <= 0 ? [] : shuffle(fresh).slice(0, Math.min(batchSize, remaining, fresh.length))
-  return [...shuffle(unfinished), ...nextFresh].slice(0, Math.max(batchSize, unfinished.length))
+  return [...shuffle(unfinished), ...nextFresh].slice(0, batchSize)
 }
 
 export function nextDueBatch(

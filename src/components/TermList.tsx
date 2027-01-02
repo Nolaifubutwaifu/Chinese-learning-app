@@ -5,11 +5,20 @@ import type { Flashcard } from '../types'
 import { AudioButtons } from './AudioButtons'
 import { CharacterTierBadge, HskBadge, TierBadge, TypeBadge } from './Badges'
 import { StarIcon } from './Icons'
+import { KnowThisButton } from './KnowWordControls'
 import { NotNowButton } from './NotNowButton'
 
 const PAGE_SIZE = 40
 
-export function TermList({ cards }: { cards: Flashcard[] }) {
+export function TermList({
+  cards,
+  selectedIds = [],
+  onToggleSelected,
+}: {
+  cards: Flashcard[]
+  selectedIds?: string[]
+  onToggleSelected?: (id: string) => void
+}) {
   const { getReview, isStarred, toggleStar, snoozeCard } = useProgress()
   const [page, setPage] = useState(0)
   const pageCount = Math.max(1, Math.ceil(cards.length / PAGE_SIZE))
@@ -38,6 +47,16 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
         >
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
+              {onToggleSelected ? (
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(card.id)}
+                    onChange={() => onToggleSelected(card.id)}
+                  />
+                  Select
+                </label>
+              ) : null}
               <TypeBadge type={card.type} />
               <HskBadge level={card.hskLevel} />
               <TierBadge tier={getReview(card.id).pinyin.tier} prefix="Pinyin" />
@@ -53,6 +72,7 @@ export function TermList({ cards }: { cards: Flashcard[] }) {
           </div>
           <div className="flex flex-wrap items-center gap-2 md:justify-end">
             <AudioButtons cardId={card.id} hanzi={card.hanzi} />
+            <KnowThisButton cardId={card.id} />
             <NotNowButton onClick={() => snoozeCard(card.id)} />
             <button
               type="button"
