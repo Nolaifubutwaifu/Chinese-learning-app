@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { clampDailyNewLimit, normalizeDailyLearn, withIntroduced, withMissed } from '../lib/learnDay'
 import { isCardSnoozed, snoozeUntil } from '../lib/snooze'
+import { applyKnownWords, type PlaceTier } from '../lib/knownProgress'
 import { applyCardProgress, emptyProgress, type ReviewInput, type ReviewOptions } from '../lib/srs'
 import { loadProgress, saveProgress } from '../lib/storage'
 import type {
@@ -25,6 +26,7 @@ interface ProgressContextValue extends ProgressState {
   applyCardReview: (id: string, input: ReviewInput, options?: ReviewOptions) => CardProgress
   restoreReview: (id: string, previous: CardProgress | undefined) => void
   resetReviews: () => void
+  markKnown: (ids: string[], tier: PlaceTier, now?: Date) => void
   snoozeCard: (id: string, now?: Date) => void
   unsnoozeCard: (id: string) => void
   isSnoozed: (id: string, now?: Date) => boolean
@@ -86,6 +88,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const resetReviews = useCallback(() => {
     setState((prev) => ({ ...prev, reviews: {} }))
+  }, [])
+
+  const markKnown = useCallback((ids: string[], tier: PlaceTier, now: Date = new Date()) => {
+    if (ids.length === 0) return
+    setState((prev) => ({
+      ...prev,
+      reviews: applyKnownWords(prev.reviews, ids, tier, now),
+      dailyLearn: {
+        ...normalizeDailyLearn(prev.dailyLearn, now),
+        introducedIds: normalizeDailyLearn(prev.dailyLearn, now).introducedIds.filter((id) => !ids.includes(id)),
+        missedIds: normalizeDailyLearn(prev.dailyLearn, now).missedIds.filter((id) => !ids.includes(id)),
+      },
+    }))
   }, [])
 
   const snoozeCard = useCallback((id: string, now: Date = new Date()) => {
@@ -171,6 +186,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       applyCardReview,
       restoreReview,
       resetReviews,
+      markKnown,
       snoozeCard,
       unsnoozeCard,
       isSnoozed,
@@ -190,6 +206,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       applyCardReview,
       restoreReview,
       resetReviews,
+      markKnown,
       snoozeCard,
       unsnoozeCard,
       isSnoozed,

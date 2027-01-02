@@ -439,7 +439,6 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                     hanzi={question.card?.hanzi}
                     showAudio={config.direction === 'zh-en' && Boolean(question.card)}
                     isHanzi={config.direction === 'zh-en'}
-                    notes={config.direction === 'en-zh' ? question.card?.notes : undefined}
                     extra={
                       <p className="mt-3 text-lg font-semibold">= {question.shownAnswer}?</p>
                     }
@@ -472,7 +471,6 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                     hanzi={question.card?.hanzi}
                     showAudio={config.direction === 'zh-en' && Boolean(question.card)}
                     isHanzi={config.direction === 'zh-en'}
-                    notes={config.direction === 'en-zh' ? question.card?.notes : undefined}
                   />
                   <div className="mt-4 grid gap-2">
                     {question.choices.map((choice) => (
@@ -502,7 +500,6 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                     hanzi={question.card?.hanzi}
                     showAudio={config.direction === 'zh-en' && Boolean(question.card)}
                     isHanzi={config.direction === 'zh-en'}
-                    notes={config.direction === 'en-zh' ? question.card?.notes : undefined}
                   />
                   <input
                     type="text"
@@ -534,7 +531,6 @@ export function TestPage({ filter }: { filter: DeckFilter }) {
                         hanzi={pair.card.hanzi}
                         showAudio={config.direction === 'zh-en'}
                         isHanzi={config.direction === 'zh-en'}
-                        notes={config.direction === 'en-zh' ? pair.card.notes : undefined}
                       />
                       <select
                         disabled={submitted}

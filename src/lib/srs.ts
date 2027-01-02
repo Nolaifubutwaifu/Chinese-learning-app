@@ -597,7 +597,7 @@ export function countDueToday<T extends { id: string }>(
   let characters = 0
   for (const card of cards) {
     const progress = getProgress(card.id) ?? emptyProgress()
-    if (isDueToday(progress.pinyin, now)) pinyin += 1
+    if (!isNewCard(progress.pinyin) && isDueToday(progress.pinyin, now)) pinyin += 1
     if (isCharacterDueToday(progress.characters, now)) characters += 1
   }
   return { pinyin, characters, total: pinyin + characters }

@@ -49,7 +49,7 @@ body,
 }
 
 html {
-  scroll-padding-top: 7.5rem;
+  scroll-padding-top: 11.5rem;
 }
 
 body {
@@ -227,16 +227,30 @@ textarea {
 
 .topbar select {
   width: auto;
-  max-width: 8.4rem;
+  max-width: none;
+  min-width: 7.2rem;
   padding: 0.4rem 0.7rem;
   border-radius: 999px;
-  text-overflow: ellipsis;
 }
 
 @media (max-width: 767px) {
+  .filter-scroll {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 0;
+    margin-right: 0;
+    mask-image: none;
+  }
+
   .topbar .chip {
     padding: 0.38rem 0.68rem;
     font-size: 0.8rem;
+  }
+
+  .topbar select {
+    width: calc(50% - 0.3rem);
+    min-width: 0;
+    flex: 0 0 calc(50% - 0.3rem);
   }
 }
 
@@ -616,6 +630,7 @@ select {
 
   .topbar select {
     max-width: none;
+    min-width: 7.2rem;
   }
 }
 

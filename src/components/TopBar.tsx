@@ -52,7 +52,15 @@ export function TopBar({
             <button
               key={kind}
               type="button"
-              className={`chip ${filter.kind === kind ? 'active' : ''}`}
+              className={`chip ${
+                kind === 'all'
+                  ? filter.kind === 'all' && filter.type === 'all'
+                    ? 'active'
+                    : ''
+                  : filter.kind === kind
+                    ? 'active'
+                    : ''
+              }`}
               onClick={() => onFilterChange({ ...filter, kind, category: undefined })}
             >
               {label}

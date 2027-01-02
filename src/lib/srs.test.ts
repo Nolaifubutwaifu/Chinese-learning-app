@@ -6,6 +6,7 @@ import {
   applyCharacterReview,
   applyReview,
   countByTier,
+  countDueToday,
   emptyProgress,
   emptyReview,
   isDue,
@@ -292,6 +293,16 @@ describe('queue, counts, and migration helpers', () => {
     expect(counts.new).toBe(1)
     expect(counts.known).toBe(1)
     expect(isDue(undefined, at(2026, 8, 10))).toBe(true)
+    expect(
+      countDueToday(
+        [{ id: 'fresh' }, { id: 'due' }],
+        (id) =>
+          id === 'due'
+            ? { ...emptyProgress(), pinyin: review({ tier: 'learning', dueAt: at(2026, 8, 10, 9).getTime() }) }
+            : emptyProgress(),
+        at(2026, 8, 10, 12),
+      ),
+    ).toEqual({ pinyin: 1, characters: 0, total: 1 })
     const daily = migratedReview('daily1', 'xie-xie', at(2026, 8, 10, 12))
     expect(daily.tier).toBe('daily1')
   })

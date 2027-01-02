@@ -59,7 +59,7 @@ describe('snooze helpers', () => {
     }
     const queue = selectLearnQueue(active, (id) => reviews[id], now)
     expect(queue.map((item) => item.id)).toEqual(['apple'])
-    expect(countDueToday(active, (id) => reviews[id], now).total).toBe(1)
+    expect(countDueToday(active, (id) => reviews[id], now).total).toBe(0)
     expect(countByTier(active, (id) => reviews[id]).new).toBe(1)
   })
 

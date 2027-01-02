@@ -28,7 +28,6 @@ function FaceContent({
       {showPinyin || face === 'hanzi-pinyin' ? (
         <p className="pinyin prompt-pinyin text-center">{card.pinyin}</p>
       ) : null}
-      {card.notes ? <p className="muted mt-4 max-w-md text-center text-sm">{card.notes}</p> : null}
     </>
   )
 }
